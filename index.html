@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MAGYA STATION</title>
+<meta name="description" content="MAGYA STATION — live world monitor: news, markets, earthquakes, weather, your city and AI. Sponsored by Caminhos da Síria Restaurante, Foz do Iguaçu, Brasil.">
+<style>
+:root{--bg:#04101f;--bg2:#08233f;--sky:#5db9e8;--gold:#e8b64c;--txt:#eef6fd;--mut:#9fc3dd;--card:rgba(10,38,66,.72);--line:rgba(93,185,232,.35)}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(120% 90% at 50% 0%,#0b2c4f 0%,var(--bg) 60%);color:var(--txt);min-height:100dvh;padding-bottom:64px}
+a{color:var(--sky)}header{padding:14px 14px 4px;text-align:center;position:relative}
+h1{margin:0;font-size:clamp(24px,6vw,40px);letter-spacing:2px;color:var(--gold)}
+.sub{color:var(--mut);font-size:14px;margin-top:2px}
+.icons{position:absolute;left:12px;top:64px;display:flex;gap:8px;direction:ltr}
+.icons a{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;text-decoration:none;font-weight:800;font-size:12px;color:var(--txt);background:var(--card)}
+#tickerWrap{margin:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;display:flex;align-items:stretch}
+#liveBadge{background:#c0392b;color:#fff;font-weight:800;padding:10px 12px;display:none;align-items:center}
+#ticker{flex:1;overflow:hidden;white-space:nowrap;padding:10px 0}
+#tickerInner{display:inline-block;padding-inline-start:100%;animation:scroll 40s linear infinite;font-size:17px}
+@keyframes scroll{to{transform:translateX(-100%)}}[dir=rtl] #tickerInner{animation-name:scrollR}@keyframes scrollR{to{transform:translateX(100%)}}
+#globeWrap{display:grid;place-items:center;padding:2px}canvas#globe{width:min(88vw,430px);height:min(88vw,430px)}
+#clocks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:4px 10px}
+.clock{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;text-align:center;min-width:92px}
+.clock b{display:block;font-size:20px;color:var(--sky)}.clock span{font-size:12px;color:var(--mut)}
+#tension{background:var(--card);border:1px solid var(--gold);border-radius:12px;padding:8px 14px;text-align:center;min-width:110px;cursor:pointer}
+#tension b{display:block;font-size:22px;color:var(--gold)}#tension span{font-size:12px;color:var(--mut)}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:12px}
+nav button{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px 2px;font-size:14px;font-weight:700;cursor:pointer}
+nav button.on{border-color:var(--gold);color:var(--gold)}
+main{padding:0 12px}section.panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+section.panel.on{display:block}section h2{margin:0 0 10px;color:var(--gold);font-size:20px}
+.item{padding:10px 0;border-bottom:1px solid rgba(93,185,232,.18)}.item a{text-decoration:none;color:var(--txt);font-size:17px}
+.meta{color:var(--mut);font-size:13px;margin-top:3px}.src{color:var(--mut);font-size:12px;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.tile{background:rgba(4,16,31,.55);border:1px solid var(--line);border-radius:12px;padding:12px}.tile b{font-size:20px;color:var(--sky);display:block}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#04101f;color:var(--txt);font-size:16px}
+.btn{background:var(--gold);color:#201503;border:0;border-radius:12px;padding:12px 18px;font-weight:800;cursor:pointer;margin-top:10px}
+#gameBtn{position:fixed;inset-inline-end:14px;bottom:76px;background:var(--gold);color:#201503;border:0;border-radius:999px;padding:12px 18px;font-weight:900;box-shadow:0 6px 20px rgba(0,0,0,.5);z-index:5;cursor:pointer}
+#games{position:fixed;inset:0;background:rgba(2,8,18,.92);display:none;z-index:9;overflow:auto;padding:18px}
+#games.on{display:block}.game{background:var(--bg2);border:1px solid var(--gold);border-radius:16px;padding:16px;margin:12px auto;max-width:560px}
+.prize{color:var(--gold);font-weight:700}.close{float:inline-end;background:none;border:1px solid var(--line);color:var(--txt);border-radius:50%;width:36px;height:36px;cursor:pointer}
+#playArea{position:relative;height:260px;background:#04101f;border-radius:12px;overflow:hidden;margin-top:10px}
+#target{position:absolute;font-size:44px;background:none;border:0;cursor:pointer}
+.ttt{display:grid;grid-template-columns:repeat(3,76px);gap:6px;justify-content:center;margin-top:10px}
+.ttt button{height:76px;font-size:34px;background:#04101f;color:var(--gold);border:1px solid var(--line);border-radius:12px;cursor:pointer}
+footer{position:fixed;left:0;right:0;bottom:0;background:rgba(4,16,31,.95);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:12px 16px;direction:ltr;z-index:4}
+footer a{color:var(--txt);text-decoration:none;font-weight:700}footer .ficons{display:flex;gap:18px;font-size:20px}
+.ad{margin:12px;border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center;color:var(--mut);font-size:13px}
+</style></head><body>
+<header><h1>MAGYA STATION</h1><div class="sub" id="tagline"></div>
+<div class="icons"><a href="https://youtube.com/@MAGYANEXT" target="_blank" rel="noopener" aria-label="YouTube">YT</a><a href="https://instagram.com/magyanext.ai" target="_blank" rel="noopener" aria-label="Instagram">IG</a><a href="https://x.com/MAGYANEXT" target="_blank" rel="noopener" aria-label="X">X</a></div></header>
+<div id="tickerWrap"><div id="liveBadge">LIVE</div><div id="ticker"><div id="tickerInner">…</div></div></div>
+<div id="globeWrap"><canvas id="globe" width="860" height="860"></canvas></div>
+<div id="clocks"></div>
+<nav id="nav"></nav>
+<main id="main"></main>
+<div class="ad" id="ad"></div>
+<button id="gameBtn"></button>
+<div id="games"></div>
+<footer><a href="https://share.google/Bc8FAOyAqTPNTGsBZ" target="_blank" rel="noopener">Caminhos da Síria</a>
+<div class="ficons"><a href="https://muse.ai/s/caminhos-da-siria-cardapio-po7hxn4xv75xpxz/XFPj62Zx8kPDqwkTouG9vUFyctr12u-VViog4dCpT6c" target="_blank" rel="noopener" aria-label="Menu">🍽</a>
+<a href="https://instagram.com/caminhosdasiria" target="_blank" rel="noopener" aria-label="Instagram">◎</a>
+<a href="https://facebook.com/caminhosdasiria" target="_blank" rel="noopener" aria-label="Facebook">f</a></div>
+<span id="year"></span></footer>
+<script>
+"use strict";
+const L=(navigator.language||"en").slice(0,2);const lang=["ar","pt","es"].includes(L)?L:"en";
+document.documentElement.lang=lang;if(lang==="ar")document.documentElement.dir="rtl";
+const T={
+ar:{tag:"بوابتكم إلى العالم من مكان واحد",news:"الأخبار",markets:"الأسواق",quakes:"الزلازل",weather:"الطقس",location:"الموقع",ai:"AI",live:"مباشر",noLive:"لا عناوين عاجلة في آخر ساعتين",noNews:"لا عناوين في آخر ساعتين بعد",tension:"مؤشر التوتر",low:"منخفض",mid:"متوسط",high:"مرتفع",src:"المصادر",updated:"آخر تحديث",searchPh:"ابحث عن دولة…",search:"بحث",detecting:"جارٍ كشف مدينتك تلقائياً…",localNews:"أخبار مدينتك",localWeather:"طقس مدينتك",games:"🎮 العب واربح",ad:"مساحة إعلانية",min:"قبل {n} دقيقة",now:"الآن",tensionWhy:"يُحسب من العناوين العاجلة في آخر ساعتين فقط.",sponsor:"برعاية Caminhos da Síria Restaurante في Foz do Iguaçu, Brasil"},
+pt:{tag:"Seu portal para o mundo em um só lugar",news:"Notícias",markets:"Mercados",quakes:"Terremotos",weather:"Tempo",location:"Localização",ai:"AI",live:"AO VIVO",noLive:"Sem manchetes urgentes nas últimas 2 horas",noNews:"Sem manchetes nas últimas 2 horas ainda",tension:"Índice de tensão",low:"baixo",mid:"médio",high:"alto",src:"Fontes",updated:"Atualizado",searchPh:"Buscar um país…",search:"Buscar",detecting:"Detectando sua cidade automaticamente…",localNews:"Notícias da sua cidade",localWeather:"Tempo na sua cidade",games:"🎮 Jogue e ganhe",ad:"Espaço publicitário",min:"há {n} min",now:"agora",tensionWhy:"Calculado só das manchetes urgentes das últimas 2 horas.",sponsor:"Patrocínio: Caminhos da Síria Restaurante, Foz do Iguaçu, Brasil"},
+en:{tag:"Your gateway to the world in one place",news:"News",markets:"Markets",quakes:"Earthquakes",weather:"Weather",location:"Location",ai:"AI",live:"LIVE",noLive:"No urgent headlines in the last 2 hours",noNews:"No headlines in the last 2 hours yet",tension:"Tension index",low:"low",mid:"medium",high:"high",src:"Sources",updated:"Updated",searchPh:"Search a country…",search:"Search",detecting:"Detecting your city automatically…",localNews:"Your city news",localWeather:"Your city weather",games:"🎮 Play & win",ad:"Advertising space",min:"{n} min ago",now:"now",tensionWhy:"Computed only from urgent headlines in the last 2 hours.",sponsor:"Sponsored by Caminhos da Síria Restaurante, Foz do Iguaçu, Brasil"},
+es:{tag:"Tu puerta al mundo en un solo lugar",news:"Noticias",markets:"Mercados",quakes:"Sismos",weather:"Clima",location:"Ubicación",ai:"AI",live:"EN VIVO",noLive:"Sin titulares urgentes en las últimas 2 horas",noNews:"Sin titulares en las últimas 2 horas aún",tension:"Índice de tensión",low:"bajo",mid:"medio",high:"alto",src:"Fuentes",updated:"Actualizado",searchPh:"Buscar un país…",search:"Buscar",detecting:"Detectando tu ciudad automáticamente…",localNews:"Noticias de tu ciudad",localWeather:"Clima en tu ciudad",games:"🎮 Juega y gana",ad:"Espacio publicitario",min:"hace {n} min",now:"ahora",tensionWhy:"Calculado solo con titulares urgentes de las últimas 2 horas.",sponsor:"Patrocinado por Caminhos da Síria Restaurante, Foz do Iguaçu, Brasil"}}[lang];
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("#tagline").textContent=T.tag;$("#ad").textContent=T.ad+" · "+T.sponsor;$("#gameBtn").textContent=T.games;$("#year").textContent=new Date().getFullYear();
+const CITIES=[["UTC","UTC"],["São Paulo","America/Sao_Paulo"],["Damascus","Asia/Damascus"],["Mecca","Asia/Riyadh"],["Dubai","Asia/Dubai"]];
+let tensionVal=0;
+function clocks(){const f=tz=>new Intl.DateTimeFormat(lang,{hour:"2-digit",minute:"2-digit",timeZone:tz,hour12:false}).format(new Date());
+$("#clocks").innerHTML=CITIES.map(([n,tz])=>`<div class="clock"><b>${f(tz)}</b><span>${n}</span></div>`).join("")+
+`<div id="tension" title="${esc(T.tensionWhy)}"><b>${tensionVal}</b><span>${T.tension} · ${tensionVal<25?T.low:tensionVal<60?T.mid:T.high}</span></div>`;}
+clocks();setInterval(clocks,20000);
+/* Globe: rotating sphere, graticule, real day/night terminator, lit cities */
+const pts=[[51.5,-0.1],[40.7,-74],[-23.5,-46.6],[33.5,36.3],[21.4,39.8],[25.2,55.3],[35.7,139.7],[-25.5,-54.6],[48.9,2.3],[55.8,37.6],[39.9,116.4],[28.6,77.2]];
+let rot=0;function globe(){const c=$("#globe"),x=c.getContext("2d"),W=c.width,cx=W/2,cy=W/2,R=W/2-14;rot+=0.0016;
+x.clearRect(0,0,W,W);const g=x.createRadialGradient(cx-R*.4,cy-R*.4,R*.1,cx,cy,R);g.addColorStop(0,"#144a7d");g.addColorStop(1,"#04101f");
+x.beginPath();x.arc(cx,cy,R,0,7);x.fillStyle=g;x.fill();x.strokeStyle="rgba(93,185,232,.7)";x.stroke();
+const now=new Date(),sunLon=180-15*(now.getUTCHours()+now.getUTCMinutes()/60),sunLat=-23.4*Math.cos((now.getMonth()+now.getDate()/30)/12*2*Math.PI);
+const proj=(lat,lon)=>{const la=lat*Math.PI/180,lo=(lon+rot*57.3)*Math.PI/180;return[cx+R*Math.cos(la)*Math.sin(lo),cy-R*Math.sin(la),Math.cos(la)*Math.cos(lo)]};
+x.strokeStyle="rgba(93,185,232,.25)";for(let lon=-180;lon<180;lon+=30){x.beginPath();for(let lat=-85;lat<=85;lat+=5){const[a,b,z]=proj(lat,lon);z>0?(lat===-85?x.moveTo(a,b):x.lineTo(a,b)):x.moveTo(a,b)}x.stroke()}
+for(let lat=-60;lat<=60;lat+=30){x.beginPath();for(let lon=-180;lon<=180;lon+=5){const[a,b,z]=proj(lat,lon);z>0?(lon===-180?x.moveTo(a,b):x.lineTo(a,b)):x.moveTo(a,b)}x.stroke()}
+/* night shading: sample grid, darken where sun below horizon */
+for(let lat=-85;lat<=85;lat+=4)for(let lon=-180;lon<180;lon+=4){const[a,b,z]=proj(lat,lon);if(z<=0)continue;
+const cosH=Math.sin(lat*Math.PI/180)*Math.sin(sunLat*Math.PI/180)+Math.cos(lat*Math.PI/180)*Math.cos(sunLat*Math.PI/180)*Math.cos((lon-sunLon)*Math.PI/180);
+if(cosH<0.05){x.fillStyle=`rgba(0,0,10,${Math.min(.55,.15-cosH*.5)})`;x.fillRect(a-7,b-7,14,14)}}
+pts.forEach(([la,lo])=>{const[a,b,z]=proj(la,lo);if(z>0){x.beginPath();x.arc(a,b,6,0,7);x.fillStyle="#e8b64c";x.fill();x.beginPath();x.arc(a,b,13,0,7);x.strokeStyle="rgba(232,182,76,.6)";x.stroke()}});
+requestAnimationFrame(globe)}globe();
+/* Panels */
+const PANELS=[["news",T.news],["markets",T.markets],["quakes",T.quakes],["weather",T.weather],["location",T.location],["ai",T.ai]];
+$("#nav").innerHTML=PANELS.map(([k,n])=>`<button data-p="${k}">${n}</button>`).join("");
+$("#main").innerHTML=PANELS.map(([k,n])=>`<section class="panel" id="p-${k}"><h2>${n}</h2><div class="body">…</div><div class="src"></div></section>`).join("");
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{const on=b.classList.contains("on");
+document.querySelectorAll("#nav button,.panel").forEach(e=>e.classList.remove("on"));if(!on){b.classList.add("on");$("#p-"+b.dataset.p).classList.add("on");$("#p-"+b.dataset.p).scrollIntoView({behavior:"smooth"})}});
+const setP=(k,html,src)=>{const p=$("#p-"+k);p.querySelector(".body").innerHTML=html;p.querySelector(".src").textContent=T.src+": "+src+" · "+T.updated+" "+new Date().toLocaleTimeString(lang,{hour:"2-digit",minute:"2-digit"})};
+const age=t=>{const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<2?T.now:T.min.replace("{n}",m)};
+async function jget(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
+async function translate(txt){if(lang==="en")return txt;try{const d=await jget("https://api.mymemory.translated.net/get?q="+encodeURIComponent(txt.slice(0,400))+"&langpair=en|"+lang);return d.responseData.translatedText||txt}catch(e){return txt}}
+const URG=/war|attack|strike|missile|killed|explosion|earthquake|flood|fire|crisis|invasion|bomb|dead|emergency/i;
+let headlines=[];
+async function gdelt(q){const u="https://api.gdeltproject.org/api/v2/doc/doc?query="+encodeURIComponent(q)+"&mode=artlist&maxrecords=30&timespan=2h&sort=datedesc&format=json";
+const d=await jget(u);return(d.articles||[]).map(a=>({title:a.title,url:a.url,src:a.domain,t:Date.parse(a.seendate.replace(/(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z/,"$1-$2-$3T$4:$5:$6Z"))}))
+.filter(a=>a.title&&Date.now()-a.t<=2*3600e3)}
+async function loadNews(){try{headlines=await gdelt("(war OR attack OR crisis OR election OR economy OR climate) sourcelang:english");
+const urg=headlines.filter(h=>URG.test(h.title));tensionVal=Math.min(100,urg.length*9+headlines.length);clocks();
+const tick=urg.length?urg.slice(0,8):[];$("#liveBadge").style.display=tick.length?"flex":"none";$("#liveBadge").textContent=T.live;
+$("#tickerInner").textContent=tick.length?(await Promise.all(tick.map(h=>translate(h.title)))).join("  •  "):T.noLive;
+const items=await Promise.all(headlines.slice(0,15).map(async h=>`<div class="item"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(await translate(h.title))}</a><div class="meta">${esc(h.src)} · ${age(h.t)}</div></div>`));
+setP("news",`<input id="cq" placeholder="${T.searchPh}"><button class="btn" id="cb">${T.search}</button><div id="cres"></div>`+(items.join("")||`<p>${T.noNews}</p>`),"GDELT");
+$("#cb").onclick=async()=>{const q=$("#cq").value.trim();if(!q)return;$("#cres").innerHTML="…";
+try{const r=await gdelt(q);$("#cres").innerHTML=r.length?r.slice(0,10).map(h=>`<div class="item"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.title)}</a><div class="meta">${esc(h.src)} · ${age(h.t)}</div></div>`).join(""):`<p>${T.noNews}</p>`}catch(e){$("#cres").innerHTML=`<p>${T.noNews}</p>`}};
+}catch(e){$("#tickerInner").textContent=T.noLive;setP("news",`<p>${T.noNews}</p>`,"GDELT")}}
+async function loadMarkets(){try{const[fx,cg]=await Promise.all([jget("https://api.frankfurter.dev/v1/latest?base=USD&symbols=BRL,EUR"),
+jget("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd,brl&include_24hr_change=true")]);
+const tile=(n,v)=>`<div class="tile">${n}<b>${v}</b></div>`;
+setP("markets",`<div class="grid">${tile("USD/BRL",fx.rates.BRL.toFixed(3))}${tile("EUR/USD",(1/fx.rates.EUR).toFixed(3))}
+${tile("Bitcoin $",Math.round(cg.bitcoin.usd).toLocaleString(lang)+" ("+cg.bitcoin.usd_24h_change.toFixed(1)+"%)")}
+${tile("Ethereum $",Math.round(cg.ethereum.usd).toLocaleString(lang)+" ("+cg.ethereum.usd_24h_change.toFixed(1)+"%)")}</div>
+<div class="meta">${fx.date}</div>`,"Frankfurter · CoinGecko")}catch(e){setP("markets","—","Frankfurter · CoinGecko")}}
+async function loadQuakes(){try{const d=await jget("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson");
+const f=d.features.slice(0,12);setP("quakes",f.map(q=>`<div class="item"><a href="${esc(q.properties.url)}" target="_blank" rel="noopener">M${q.properties.mag.toFixed(1)} — ${esc(q.properties.place)}</a><div class="meta">${age(q.properties.time)}</div></div>`).join("")||"—","USGS")}catch(e){setP("quakes","—","USGS")}}
+const WXP=[["Damascus",33.51,36.29],["São Paulo",-23.55,-46.63],["Foz do Iguaçu",-25.52,-54.58],["Mecca",21.42,39.83],["Dubai",25.2,55.27]];
+async function wx(lat,lon){return jget(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto`)}
+async function loadWeather(){try{const r=await Promise.all(WXP.map(async([n,la,lo])=>{const d=await wx(la,lo);
+return`<div class="tile">${n}<b>${Math.round(d.current.temperature_2m)}°</b><span class="meta">${Math.round(d.daily.temperature_2m_min[0])}° / ${Math.round(d.daily.temperature_2m_max[0])}°</span></div>`}));
+setP("weather",`<div class="grid">${r.join("")}</div>`,"Open-Meteo")}catch(e){setP("weather","—","Open-Meteo")}}
+async function loadAI(){try{const d=await jget("https://hn.algolia.com/api/v1/search_by_date?query=artificial%20intelligence&tags=story&hitsPerPage=30");
+const h=d.hits.filter(x=>x.title&&Date.now()-x.created_at_i*1000<=2*3600e3).slice(0,12);
+const items=await Promise.all(h.map(async x=>`<div class="item"><a href="${esc(x.url||"https://news.ycombinator.com/item?id="+x.objectID)}" target="_blank" rel="noopener">${esc(await translate(x.title))}</a><div class="meta">Hacker News · ${age(x.created_at_i*1000)}</div></div>`));
+setP("ai",items.join("")||`<p>${T.noNews}</p>`,"Hacker News (Algolia)")}catch(e){setP("ai",`<p>${T.noNews}</p>`,"Hacker News")}}
+async function loadLocation(){setP("location",`<p>${T.detecting}</p>`,"ipapi.co · GDELT · Open-Meteo");
+try{let d;try{d=await jget("https://ipapi.co/json/")}catch(e){const w=await jget("https://ipwho.is/");d={city:w.city,country_name:w.country,latitude:w.latitude,longitude:w.longitude}}
+let city=d.city||"";if(/santa terezinha|ciudad del este|puerto iguazu/i.test(city)||(Math.abs(d.latitude+25.52)<0.6&&Math.abs(d.longitude+54.58)<0.6))city="Foz do Iguaçu";
+const[news,w]=await Promise.all([gdelt(`"${city}" OR "${d.country_name}"`).catch(()=>[]),wx(d.latitude,d.longitude).catch(()=>null)]);
+const items=await Promise.all(news.slice(0,8).map(async h=>`<div class="item"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(await translate(h.title))}</a><div class="meta">${esc(h.src)} · ${age(h.t)}</div></div>`));
+setP("location",`<h2>${esc(city)}</h2><h3>${T.localNews}</h3>${items.join("")||`<p>${T.noNews}</p>`}
+<h3>${T.localWeather}</h3>${w?`<div class="tile"><b>${Math.round(w.current.temperature_2m)}°</b><span class="meta">${Math.round(w.daily.temperature_2m_min[0])}° / ${Math.round(w.daily.temperature_2m_max[0])}°</span></div>`:"—"}`,
+"ipapi.co · GDELT · Open-Meteo")}catch(e){setP("location",`<p>${T.noNews}</p>`,"ipapi.co")}}
+loadNews();loadMarkets();loadQuakes();loadWeather();loadAI();loadLocation();
+setInterval(()=>{loadNews();loadMarkets();loadQuakes()},10*60e3);
+/* Games with approved prizes */
+const PR={ar:{title:"ألعاب MAGYA — العب واربح",rules:"جائزة واحدة لكل زبون في اليوم، مع طلب، في اليوم نفسه. MAGYA نفسه يؤكد الفوز ويصرف الجائزة. الخاسر يطلب كتابة اسمه بالعربية هدية مشاركة.",
+g1:"اجمع الشاورما",p1:"40 نقطة: مشروب غازي أو قهوة عربية أو شاي عربي · 60 نقطة: خصم R$10 أو كبة/صفيحة/فلافل بقيمة R$10",
+g2:"MAGYA NEXT Arena",p2:"1000 نقطة: خصم على الفاتورة أو حلوى أو قهوة · 2000 نقطة: خصم R$10 أو كبة/صفيحة/فلافل بقيمة R$10",
+g3:"Jogo da Velha",p3:"3 انتصارات على الروبوت: شاي عربي أو قهوة · 6 انتصارات: خصم R$10 أو كبة/صفيحة/فلافل بقيمة R$10",play:"العب",score:"النقاط",wins:"انتصارات"},
+pt:{title:"Jogos MAGYA — jogue e ganhe",rules:"Um prêmio por cliente por dia, com pedido, no mesmo dia. O próprio MAGYA confirma e entrega o prêmio. Quem perder pode pedir seu nome escrito em árabe como presente.",
+g1:"Pegue o Shawarma",p1:"40 pontos: refrigerante, café árabe ou chá árabe · 60 pontos: R$10 de desconto ou quibe/esfiha/falafel de R$10",
+g2:"MAGYA NEXT Arena",p2:"1000 pontos: desconto na conta, doce ou café · 2000 pontos: R$10 de desconto ou quibe/esfiha/falafel de R$10",
+g3:"Jogo da Velha",p3:"3 vitórias contra o robô: chá árabe ou café · 6 vitórias: R$10 de desconto ou quibe/esfiha/falafel de R$10",play:"Jogar",score:"Pontos",wins:"Vitórias"},
+en:{title:"MAGYA Games — play & win",rules:"One prize per customer per day, with an order, same day. MAGYA himself confirms and redeems. Losers may ask for their name written in Arabic as a gift.",
+g1:"Catch the Shawarma",p1:"40 pts: soda, Arabic coffee or Arabic tea · 60 pts: R$10 discount or kibe/sfiha/falafel worth R$10",
+g2:"MAGYA NEXT Arena",p2:"1000 pts: bill discount, sweets or coffee · 2000 pts: R$10 discount or kibe/sfiha/falafel worth R$10",
+g3:"Jogo da Velha",p3:"3 wins vs robot: Arabic tea or coffee · 6 wins: R$10 discount or kibe/sfiha/falafel worth R$10",play:"Play",score:"Score",wins:"Wins"},
+es:{title:"Juegos MAGYA — juega y gana",rules:"Un premio por cliente al día, con pedido, el mismo día. MAGYA confirma y entrega el premio. Quien pierda puede pedir su nombre en árabe como regalo.",
+g1:"Atrapa el Shawarma",p1:"40 pts: refresco, café árabe o té árabe · 60 pts: R$10 de descuento o kibe/sfiha/falafel por R$10",
+g2:"MAGYA NEXT Arena",p2:"1000 pts: descuento, dulce o café · 2000 pts: R$10 de descuento o kibe/sfiha/falafel por R$10",
+g3:"Jogo da Velha",p3:"3 victorias: té árabe o café · 6 victorias: R$10 de descuento o kibe/sfiha/falafel por R$10",play:"Jugar",score:"Puntos",wins:"Victorias"}}[lang];
+$("#gameBtn").onclick=()=>{const g=$("#games");g.classList.add("on");
+g.innerHTML=`<div class="game"><button class="close" onclick="document.querySelector('#games').classList.remove('on')">✕</button>
+<h2 style="color:var(--gold)">${PR.title}</h2><p>${PR.rules}</p></div>
+${[[PR.g1,PR.p1,"🌯",1],[PR.g2,PR.p2,"⭐",25],[PR.g3,PR.p3,"✖",0]].map(([n,p,ic,step],i)=>`
+<div class="game"><h3>${ic} ${n}</h3><p class="prize">${p}</p><button class="btn" data-game="${i}">${PR.play}</button><div class="stage"></div></div>`).join("")}`;
+g.querySelectorAll("[data-game]").forEach(b=>b.onclick=()=>startGame(+b.dataset.game,b.nextElementSibling))};
+function startGame(i,stage){if(i<2){let score=0,time=30;stage.innerHTML=`<p>${PR.score}: <b class="sc">0</b> · ⏱ <b class="tm">30</b></p><div id="playArea"><button id="target">${i?"⭐":"🌯"}</button></div>`;
+const t=stage.querySelector("#target"),area=stage.querySelector("#playArea"),move=()=>{t.style.left=Math.random()*(area.clientWidth-60)+"px";t.style.top=Math.random()*(area.clientHeight-60)+"px"};move();
+t.onclick=()=>{score+=i?25:1;stage.querySelector(".sc").textContent=score;move()};
+const iv=setInterval(()=>{time--;stage.querySelector(".tm").textContent=time;if(time<=0){clearInterval(iv);t.remove()}},1000)}
+else{let board=Array(9).fill(""),wins=+localStorage.getItem("tttWins")||0,over=false;
+stage.innerHTML=`<p>${PR.wins}: <b>${wins}</b></p><div class="ttt">${board.map((_,k)=>`<button data-k="${k}"></button>`).join("")}</div>`;
+const cells=[...stage.querySelectorAll("button")],win=b=>[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(l=>l.every(k=>b[k]&&b[k]===b[l[0]]))?b[[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].find(l=>l.every(k=>b[k]&&b[k]===b[l[0]]))[0]]:null;
+cells.forEach(c=>c.onclick=()=>{const k=+c.dataset.k;if(over||board[k])return;board[k]="X";c.textContent="X";
+let w=win(board);if(w==="X"){over=true;wins++;localStorage.setItem("tttWins",wins);stage.querySelector("b").textContent=wins;return}
+const free=board.map((v,k)=>v?null:k).filter(v=>v!==null);if(!free.length){over=true;return}
+const k2=free[Math.floor(Math.random()*free.length)];board[k2]="O";cells[k2].textContent="O";if(win(board))over=true})}}
+</script></body></html>
