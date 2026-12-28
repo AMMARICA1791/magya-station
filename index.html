@@ -10,11 +10,11 @@ a{color:var(--sky)}header{padding:16px 16px 4px}
 .titleRow{display:flex;align-items:center;justify-content:flex-end;gap:12px;direction:ltr}
 h1{margin:0;font-size:clamp(22px,6.2vw,34px);letter-spacing:4px;color:var(--sky);font-weight:800}
 .eye{border:1px solid var(--line);border-radius:999px;padding:3px 12px;color:var(--sky);font-weight:700;display:flex;gap:6px;align-items:center;font-size:15px}
-.dot{width:14px;height:14px;border-radius:50%;background:#1d5f86;box-shadow:0 0 10px #1d5f86}
-#dateline{text-align:end;color:var(--mut);font-size:15px;margin-top:2px}
-.midRow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px 2px}
+.dot{width:15px;height:15px;border-radius:50%;background:#2b7fb8;flex:none;animation:pulse 1.8s ease-in-out infinite}@keyframes pulse{0%,100%{box-shadow:0 0 4px #2b7fb8;opacity:.65}50%{box-shadow:0 0 16px #38b6e8;opacity:1}}
+#dateline{display:flex;align-items:center;justify-content:flex-end;gap:10px;color:var(--mut);font-size:15px;margin-top:3px;direction:ltr}#dateline .dot{width:12px;height:12px}
+.midRow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px 2px;direction:ltr}
 .icons{display:flex;gap:14px;direction:ltr}
-.icons a{width:58px;height:58px;border:1.5px solid var(--line);border-radius:50%;display:grid;place-items:center;text-decoration:none;background:rgba(8,32,56,.4)}
+.icons a{width:64px;height:64px;border:1.5px solid var(--line);border-radius:50%;display:grid;place-items:center;text-decoration:none;background:rgba(8,32,56,.4)}
 .icons svg{width:27px;height:27px;fill:none;stroke-width:1.8}
 #tension{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:10px 16px;min-width:min(52vw,340px);cursor:pointer}
 #tension .tTop{display:flex;align-items:center;gap:10px;justify-content:flex-end}
@@ -23,14 +23,14 @@ h1{margin:0;font-size:clamp(22px,6.2vw,34px);letter-spacing:4px;color:var(--sky)
 #tBar{height:7px;border-radius:99px;background:#123a5c;margin:9px 0 6px;overflow:hidden}
 #tFill{height:100%;background:linear-gradient(90deg,#37e0a0,var(--sky),#e8b64c,#e74c3c);width:2%}
 #tension .tLow{text-align:end;color:var(--mut);font-size:14px}
-#gameBtn{display:flex;align-items:center;gap:9px;margin:8px 16px 2px auto;background:none;border:1.5px solid var(--gold);color:var(--gold);border-radius:999px;padding:9px 26px;font-size:19px;font-weight:800;cursor:pointer}
-[dir=rtl] #gameBtn{margin:8px auto 2px 16px}
+#gameBtn{display:flex;align-items:center;gap:9px;margin:8px 16px 2px auto;min-height:52px;background:none;border:1.5px solid var(--gold);color:var(--gold);border-radius:999px;padding:9px 26px;font-size:19px;font-weight:800;cursor:pointer}
+
 #clocks{display:grid;grid-template-columns:repeat(5,1fr);padding:10px 8px 4px;text-align:center}
 .clock b{display:block;font-size:clamp(17px,5vw,25px);color:var(--sky);letter-spacing:1px}
 .clock span{font-size:14px;color:#cfe6f5}
 nav{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;padding:8px 12px 12px;border-bottom:1px solid rgba(93,185,232,.25)}
-nav button{background:rgba(8,32,56,.55);color:var(--txt);border:1px solid var(--line);border-radius:13px;padding:8px 1px 7px;font-size:14px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;white-space:nowrap;overflow:hidden}
-nav button svg{width:23px;height:23px;fill:none;stroke:#cfe6f5;stroke-width:1.7}
+nav button{background:rgba(8,32,56,.55);color:var(--txt);border:1px solid var(--line);border-radius:13px;padding:9px 1px 8px;font-size:15px;min-height:66px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;white-space:nowrap;overflow:hidden}
+nav button svg{width:26px;height:26px;fill:none;stroke:#cfe6f5;stroke-width:1.7}
 nav button.on{border-color:var(--gold);color:var(--gold)}nav button.on svg{stroke:var(--gold)}
 #globeWrap{position:relative;display:grid;place-items:center;padding:6px 0 2px}
 canvas#globe{width:min(94vw,520px);height:min(94vw,520px)}
@@ -53,14 +53,15 @@ input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);ba
 .ttt button{height:76px;font-size:34px;background:#04101f;color:var(--gold);border:1px solid var(--line);border-radius:12px;cursor:pointer}
 .ad{margin:12px;border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center;color:var(--mut);font-size:13px}
 #tickerWrap{position:fixed;left:0;right:0;bottom:64px;background:rgba(4,20,38,.97);border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:8px 10px;z-index:4}
-#liveBadge{background:#f06a6a;color:#fff;font-weight:800;border-radius:11px;padding:11px 18px;display:none;align-items:center;gap:8px;font-size:17px;flex:none}
-#ticker{flex:1;overflow:hidden;white-space:nowrap}
-#tickerInner{display:inline-block;padding:0 10px;animation:scroll 45s linear infinite;font-size:18px}
-@keyframes scroll{0%,12%{transform:translateX(0)}88%,100%{transform:translateX(calc(-100% + 88vw))}}[dir=rtl] #tickerInner{animation-name:scrollR}@keyframes scrollR{0%,12%{transform:translateX(0)}88%,100%{transform:translateX(calc(100% - 88vw))}}
+#liveBadge{background:#f06a6a;color:#fff;font-weight:800;border-radius:11px;padding:11px 18px;display:flex;align-items:center;gap:8px;font-size:17px;flex:none}
+#ticker{flex:1;overflow:hidden;white-space:nowrap;direction:ltr}
+#tickerInner{display:inline-block;white-space:nowrap;animation:scroll 40s linear infinite;font-size:18px;will-change:transform}
+#tickerInner span{padding:0 24px}
+@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 footer{position:fixed;left:0;right:0;bottom:0;height:64px;background:rgba(3,14,28,.98);border-top:1px solid rgba(232,182,76,.35);display:flex;align-items:center;justify-content:space-between;padding:6px 16px;direction:ltr;z-index:4}
 footer>a{color:var(--gold);text-decoration:underline;font-weight:800;font-size:16px}
 footer .ficons{display:flex;gap:16px}
-footer .ficons a{width:50px;height:50px;border:1.5px solid var(--line);border-radius:50%;display:grid;place-items:center}
+footer .ficons a{width:54px;height:54px;border:1.5px solid var(--line);border-radius:50%;display:grid;place-items:center}
 footer .ficons svg{width:24px;height:24px;fill:none;stroke-width:1.8}
 #year{color:#cfe6f5;font-weight:700}
 </style></head><body>
@@ -94,7 +95,7 @@ pt:{tag:"Seu portal para o mundo em um só lugar",news:"Notícias",markets:"Merc
 en:{tag:"Your gateway to the world in one place",news:"News",markets:"Markets",quakes:"Earthquakes",weather:"Weather",location:"Location",ai:"AI",live:"LIVE",noLive:"No urgent headlines in the last 2 hours",noNews:"No headlines in the last 2 hours yet",tension:"Tension index",low:"low",mid:"medium",high:"high",src:"Sources",updated:"Updated",searchPh:"Search a country…",search:"Search",detecting:"Detecting your city automatically…",localNews:"Your city news",localWeather:"Your city weather",games:"Games",ad:"Advertising space",min:"{n} min ago",now:"now",tensionWhy:"Computed only from urgent headlines in the last 2 hours.",sponsor:"Sponsored by Caminhos da Síria Restaurante, Foz do Iguaçu, Brasil"},
 es:{tag:"Tu puerta al mundo en un solo lugar",news:"Noticias",markets:"Mercados",quakes:"Sismos",weather:"Clima",location:"Ubicación",ai:"AI",live:"EN VIVO",noLive:"Sin titulares urgentes en las últimas 2 horas",noNews:"Sin titulares en las últimas 2 horas aún",tension:"Índice de tensión",low:"bajo",mid:"medio",high:"alto",src:"Fuentes",updated:"Actualizado",searchPh:"Buscar un país…",search:"Buscar",detecting:"Detectando tu ciudad automáticamente…",localNews:"Noticias de tu ciudad",localWeather:"Clima en tu ciudad",games:"Juegos",ad:"Espacio publicitario",min:"hace {n} min",now:"ahora",tensionWhy:"Calculado solo con titulares urgentes de las últimas 2 horas.",sponsor:"Patrocinado por Caminhos da Síria Restaurante, Foz do Iguaçu, Brasil"}}[lang];
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-$("#ad").textContent=T.ad+" · "+T.sponsor;$("#gameBtn").innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8b64c" stroke-width="1.8"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="16" cy="11" r="1" fill="#e8b64c"/><circle cx="18.5" cy="14" r="1" fill="#e8b64c"/></svg>'+T.games;try{let v=(+localStorage.getItem("msViews")||0)+1;localStorage.setItem("msViews",v);$("#views").textContent=v}catch(e){}const dl=()=>{$("#dateline").textContent=new Intl.DateTimeFormat(lang,{day:"numeric",month:"long"}).format(new Date())+" "+new Date().toLocaleTimeString(lang,{hour:"2-digit",minute:"2-digit",hour12:false})+" ("+T.now+")"};dl();setInterval(dl,20000);$("#year").textContent=new Date().getFullYear();
+$("#ad").textContent=T.ad+" · "+T.sponsor;$("#gameBtn").innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8b64c" stroke-width="1.8"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="16" cy="11" r="1" fill="#e8b64c"/><circle cx="18.5" cy="14" r="1" fill="#e8b64c"/></svg>'+T.games;try{let v=(+localStorage.getItem("msViews")||0)+1;localStorage.setItem("msViews",v);$("#views").textContent=v}catch(e){}const dl=()=>{$("#dateline").innerHTML="<span>"+esc(new Intl.DateTimeFormat(lang,{day:"numeric",month:"long"}).format(new Date())+" "+new Date().toLocaleTimeString(lang,{hour:"2-digit",minute:"2-digit",hour12:false})+" ("+T.now+")")+"</span><span class=\"dot\"></span>"};dl();setInterval(dl,20000);$("#year").textContent=new Date().getFullYear();
 const CN={ar:["UTC","ساو باولو","دمشق","مكة","دبي"],pt:["UTC","São Paulo","Damasco","Meca","Dubai"],en:["UTC","São Paulo","Damascus","Mecca","Dubai"],es:["UTC","São Paulo","Damasco","La Meca","Dubái"]}[lang];
 const CITIES=CN.map((n,i)=>[n,["UTC","America/Sao_Paulo","Asia/Damascus","Asia/Riyadh","Asia/Dubai"][i]]);
 let tensionVal=0;
@@ -105,25 +106,34 @@ $("#tension").title=T.tensionWhy;
 $("#tension").innerHTML=`<div class="tTop"><span class="tLab">${T.tension}</span><b>${tensionVal}</b><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38b6e8" stroke-width="1.8"><path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4.5-5"/></svg></div><div id="tBar"><div id="tFill" style="width:${Math.max(2,tensionVal)}%"></div></div><div class="tLow">${T.tension} ${lab} ▼</div>`;}
 clocks();setInterval(clocks,20000);
 /* Globe: light sphere, country borders (world-atlas), real day/night, gold terminator, lit points */
-let land=null;fetch("https://unpkg.com/world-atlas@2/countries-110m.json").then(r=>r.json()).then(t=>{land=topojson.feature(t,t.objects.countries)}).catch(()=>{});
-let rot=-40;function globe(){const c=$("#globe"),x=c.getContext("2d"),W=c.width,cx=W/2,cy=W/2,R=W/2-16;rot+=0.045;
+let land=null;fetch("https://unpkg.com/world-atlas@2/countries-110m.json").then(r=>r.json()).then(t=>{if(window.topojson)land=topojson.feature(t,t.objects.countries)}).catch(()=>{});
+const pts=[[-25.5,-54.6],[33.5,36.3],[21.4,39.8],[25.2,55.3],[-23.5,-46.6],[51.5,-0.1],[40.7,-74],[35.7,139.7],[30,31.2],[-33.9,18.4]];
+let rot=-40;function globe(){try{const c=$("#globe"),x=c.getContext("2d"),W=c.width,cx=W/2,cy=W/2,R=W/2-16;rot=(rot+0.14)%360;
 x.clearRect(0,0,W,W);
-const g=x.createRadialGradient(cx-R*.45,cy+R*.35,R*.1,cx,cy,R);g.addColorStop(0,"#cfeefb");g.addColorStop(.55,"#7fb8d8");g.addColorStop(1,"#3d6f96");
+const g=x.createRadialGradient(cx-R*.45,cy+R*.35,R*.1,cx,cy,R);g.addColorStop(0,"#d8f2fd");g.addColorStop(.55,"#8fc6e2");g.addColorStop(1,"#4a7fa5");
 x.beginPath();x.arc(cx,cy,R,0,7);x.fillStyle=g;x.fill();
 x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.clip();
 const now=new Date(),sunLon=180-15*(now.getUTCHours()+now.getUTCMinutes()/60),sunLat=-23.4*Math.cos((now.getMonth()+now.getDate()/30)/12*2*Math.PI);
-if(window.d3){const proj=d3.geoOrthographic().translate([cx,cy]).scale(R).rotate([rot,-12]).clipAngle(90);
-const path=d3.geoPath(proj,x);
-if(land){x.beginPath();path(land);x.fillStyle="rgba(255,255,255,.10)";x.fill();x.strokeStyle="rgba(240,250,255,.85)";x.lineWidth=1.1;x.stroke()}
-/* night side */
+const proj=(lo,la)=>{const loR=(lo+rot)*Math.PI/180,laR=la*Math.PI/180,phi0=12*Math.PI/180;
+const cosc=Math.sin(phi0)*Math.sin(laR)+Math.cos(phi0)*Math.cos(laR)*Math.cos(loR);
+return[cx+R*Math.cos(laR)*Math.sin(loR),cy-R*(Math.cos(phi0)*Math.sin(laR)-Math.sin(phi0)*Math.cos(laR)*Math.cos(loR)),cosc]};
+if(window.d3){const pr=d3.geoOrthographic().translate([cx,cy]).scale(R).rotate([rot,-12]).clipAngle(90);
+const path=d3.geoPath(pr,x);
+if(land){x.beginPath();path(land);x.fillStyle="rgba(255,255,255,.12)";x.fill();x.strokeStyle="rgba(240,250,255,.9)";x.lineWidth=1.2;x.stroke()}
 const night=d3.geoCircle().center([sunLon+180,-sunLat]).radius(90)();
-x.beginPath();path(night);x.fillStyle="rgba(60,45,5,.48)";x.fill();
-/* gold terminator */
+x.beginPath();path(night);x.fillStyle="rgba(70,52,5,.50)";x.fill();
 const term=d3.geoCircle().center([sunLon+180,-sunLat]).radius(90).precision(1)();
-x.beginPath();path(term);x.strokeStyle="#e8b64c";x.lineWidth=3;x.stroke();
-pts.forEach(([la,lo])=>{const p=proj([lo,la]);const vis=d3.geoDistance([lo,la],[-rot,12])<Math.PI/2;if(p&&vis){x.beginPath();x.arc(p[0],p[1],7,0,7);x.fillStyle="#3dff7a";x.shadowColor="#3dff7a";x.shadowBlur=16;x.fill();x.shadowBlur=0}});}
-x.restore();x.beginPath();x.arc(cx,cy,R,0,7);x.strokeStyle="rgba(120,200,240,.5)";x.lineWidth=2;x.stroke();
-requestAnimationFrame(globe)}globe();
+x.beginPath();path(term);x.strokeStyle="#e8b64c";x.lineWidth=3.5;x.stroke();
+}else{/* fallback graticule, still rotating */
+x.strokeStyle="rgba(240,250,255,.55)";x.lineWidth=1.2;
+for(let lo=-180;lo<180;lo+=30){x.beginPath();for(let la=-80;la<=80;la+=4){const[px,py,v]=proj(lo,la);if(v>0){la===-80?x.moveTo(px,py):x.lineTo(px,py)}}x.stroke()}
+for(let la=-60;la<=60;la+=30){x.beginPath();for(let lo=-180;lo<=180;lo+=4){const[px,py,v]=proj(lo,la);if(v>0){lo===-180?x.moveTo(px,py):x.lineTo(px,py)}}x.stroke()}}
+/* lit pulsing spots, projected every frame */
+const pulse=6+2.5*Math.sin(Date.now()/280);
+pts.forEach(([la,lo])=>{const[px,py,v]=proj(lo,la);if(v>0.08){x.beginPath();x.arc(px,py,pulse+7,0,7);x.fillStyle="rgba(61,255,122,.25)";x.fill();
+x.beginPath();x.arc(px,py,pulse,0,7);x.fillStyle="#3dff7a";x.shadowColor="#3dff7a";x.shadowBlur=18;x.fill();x.shadowBlur=0}});
+x.restore();x.beginPath();x.arc(cx,cy,R,0,7);x.strokeStyle="rgba(120,200,240,.55)";x.lineWidth=2;x.stroke();
+}catch(e){}requestAnimationFrame(globe)}globe();
 /* Panels */
 const PANELS=[["news",T.news],["markets",T.markets],["quakes",T.quakes],["weather",T.weather],["location",T.location],["ai",T.ai]];
 const NICON={"news": "<path d=\"M5 4h13v16H5zM18 8h2v10a2 2 0 0 1-2 2M8 8h7M8 12h7M8 16h5\"/>", "markets": "<path d=\"M4 19L9 12l4 3 6-8M15 7h4v4\"/>", "quakes": "<path d=\"M3 8c3-3 6 3 9 0s6 3 9 0M3 13c3-3 6 3 9 0s6 3 9 0M3 18c3-3 6 3 9 0s6 3 9 0\"/>", "weather": "<circle cx=\"9\" cy=\"9\" r=\"3.5\"/><path d=\"M9 2v2M2 9h2M4 4l1.5 1.5M14 4l-1.5 1.5M7 21h10a4 4 0 0 0 .5-7.95A5.5 5.5 0 0 0 7 15.5 3.5 3.5 0 0 0 7 21z\"/>", "location": "<path d=\"M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.6\"/>", "ai": "<path d=\"M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z\"/>"};$("#nav").innerHTML=PANELS.map(([k,n])=>`<button data-p="${k}"><svg viewBox="0 0 24 24">${NICON[k]}</svg>${n}</button>`).join("");$("#searchBtn").onclick=()=>{document.querySelector('[data-p="news"]').click();setTimeout(()=>{const q=$("#cq");if(q){q.focus();q.scrollIntoView({behavior:"smooth"})}},350)};
@@ -149,13 +159,14 @@ const seen=new Set(),out=[];rs.forEach(r=>{if(r.status==="fulfilled")r.value.for
 return out.sort((a,b)=>b.t-a.t)}
 async function loadNews(){try{headlines=await anyNews("(war OR attack OR crisis OR election OR economy OR climate)");
 const urg=headlines.filter(h=>URG.test(h.title));tensionVal=Math.min(100,urg.length*9+headlines.length);clocks();
-const tick=urg.length?urg.slice(0,8):[];$("#liveBadge").style.display=tick.length?"flex":"none";$("#liveBadge").textContent=T.live;
-$("#tickerInner").textContent=tick.length?(await Promise.all(tick.map(h=>translate(h.title)))).join("  •  "):T.noLive;
+const tick=(urg.length?urg:headlines).slice(0,8);$("#liveBadge").style.display="flex";$("#liveBadge").innerHTML="<span style=\"width:10px;height:10px;border-radius:50%;background:#fff;display:inline-block\"></span>"+esc(T.live);
+const tickTxt=tick.length?(await Promise.all(tick.map(h=>translate(h.title)))).join("  •  "):T.noLive;
+$("#tickerInner").innerHTML="<span>"+esc(tickTxt)+"</span><span>"+esc(tickTxt)+"</span>";
 const items=await Promise.all(headlines.slice(0,15).map(async h=>`<div class="item"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(await translate(h.title))}</a><div class="meta">${esc(h.src)} · ${age(h.t)}</div></div>`));
 setP("news",`<input id="cq" placeholder="${T.searchPh}"><button class="btn" id="cb">${T.search}</button><div id="cres"></div>`+(items.join("")||`<p>${T.noNews}</p>`),"GDELT · Google News · BBC · Al Jazeera");
 $("#cb").onclick=async()=>{const q=$("#cq").value.trim();if(!q)return;$("#cres").innerHTML="…";
 try{const r=await anyNews(q);$("#cres").innerHTML=r.length?r.slice(0,10).map(h=>`<div class="item"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.title)}</a><div class="meta">${esc(h.src)} · ${age(h.t)}</div></div>`).join(""):`<p>${T.noNews}</p>`}catch(e){$("#cres").innerHTML=`<p>${T.noNews}</p>`}};
-}catch(e){$("#tickerInner").textContent=T.noLive;setP("news",`<p>${T.noNews}</p>`,"GDELT · Google News · BBC · Al Jazeera")}}
+}catch(e){$("#liveBadge").style.display="flex";$("#liveBadge").textContent=T.live;$("#tickerInner").innerHTML="<span>"+esc(T.noLive)+"</span><span>"+esc(T.noLive)+"</span>";setP("news",`<p>${T.noNews}</p>`,"GDELT · Google News · BBC · Al Jazeera")}}
 async function loadMarkets(){try{const[fx,cg]=await Promise.all([jget("https://api.frankfurter.dev/v1/latest?base=USD&symbols=BRL,EUR"),
 jget("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd,brl&include_24hr_change=true")]);
 const tile=(n,v)=>`<div class="tile">${n}<b>${v}</b></div>`;
