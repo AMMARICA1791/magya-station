@@ -88,7 +88,7 @@ footer .ficons{gap:7px}footer .ficons a{width:42px;height:42px}footer .ficons sv
 #year{font-size:13px}
 @media(max-width:380px){.icons a{width:40px;height:40px}footer>a{font-size:11px}footer .ficons a{width:36px;height:36px}}
 /* Final mobile fit: whole first screen, all edges visible */
-body{padding-bottom:112px}
+body{padding-bottom:168px}
 header{padding:10px 14px 2px}.midRow{padding:6px 12px 0;gap:8px}
 .icons{gap:7px}.icons a{width:42px;height:42px}
 #tension{flex:1 1 auto;min-width:0;max-width:58vw;padding:7px 12px}
@@ -98,7 +98,7 @@ header{padding:10px 14px 2px}.midRow{padding:6px 12px 0;gap:8px}
 #clocks{padding:6px 6px 2px}.clock b{font-size:clamp(14px,4.4vw,21px)}.clock span{font-size:11px}
 nav{padding:6px 8px 8px}nav button{min-height:54px;font-size:11px}nav button svg{width:20px;height:20px}
 #globeWrap{padding:2px 8px 0}
-canvas#globe{width:min(92vw,520px,calc(100dvh - 452px));height:min(92vw,520px,calc(100dvh - 452px));min-width:230px;min-height:230px;margin-inline:auto}
+canvas#globe{width:min(92vw,520px,calc(100dvh - 548px));height:min(92vw,520px,calc(100dvh - 548px));min-width:200px;min-height:200px;margin-inline:auto}
 #searchBtn{width:44px;height:44px;left:10px;top:8px}
 #tickerWrap{bottom:54px;padding:6px 8px}#liveBadge{padding:8px 14px;font-size:15px}#tickerInner{font-size:16px}
 footer{height:54px;display:grid;grid-template-columns:minmax(0,auto) 1fr auto;align-items:center;gap:8px;padding:5px 12px}
@@ -106,13 +106,13 @@ footer>a{font-size:12px;overflow:hidden;text-overflow:ellipsis}
 footer .ficons{justify-content:center;gap:8px;min-width:0}
 footer .ficons a{width:38px;height:38px;flex:none}footer .ficons svg{width:18px;height:18px}
 #year{font-size:12px;white-space:nowrap}
-.ad{margin:10px 12px 4px}
+.ad{margin:8px 12px 22px;position:relative;z-index:1;background:rgba(4,20,38,.55)}
 .dot{animation:pulse2 1.4s ease-in-out infinite}
 @keyframes pulse2{0%,100%{transform:scale(.75);box-shadow:0 0 3px #2b7fb8;opacity:.6}50%{transform:scale(1.35);box-shadow:0 0 18px #38b6e8;opacity:1}}
 #dateline{font-size:13px}
 html[dir=rtl] #dateline{direction:rtl;justify-content:flex-start}
 html[dir=rtl] #tension .tTop{flex-direction:row-reverse;justify-content:flex-start}
-@media(max-height:700px){canvas#globe{width:min(92vw,calc(100dvh - 452px));height:min(92vw,calc(100dvh - 452px))}.icons a{width:38px;height:38px}nav button{min-height:48px}}
+@media(max-height:700px){canvas#globe{width:min(92vw,calc(100dvh - 548px));height:min(92vw,calc(100dvh - 548px))}.icons a{width:38px;height:38px}nav button{min-height:48px}}
 </style></head><body>
 <header><div class="titleRow"><span class="eye"><span id="views">–</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38b6e8" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><h1>MAGYA STATION</h1><span class="dot"></span></div>
 <div id="dateline"></div></header>
@@ -144,7 +144,7 @@ pt:{tag:"Seu portal para o mundo em um só lugar",news:"Notícias",markets:"Merc
 en:{tag:"Your gateway to the world in one place",news:"News",markets:"Markets",quakes:"Earthquakes",weather:"Weather",location:"Location",ai:"AI",live:"LIVE",noLive:"No urgent headlines in the last 2 hours",noNews:"No headlines in the last 2 hours yet",tension:"Tension index",low:"low",mid:"medium",high:"high",src:"Sources",updated:"Updated",searchPh:"Search a country…",search:"Search",detecting:"Detecting your city automatically…",localNews:"Your city news",localWeather:"Your city weather",games:"Games",ad:"Advertising space",min:"{n} min ago",now:"now",tensionWhy:"Computed only from urgent headlines in the last 2 hours.",sponsor:"Sponsored by Caminhos da Síria Restaurante, Foz do Iguaçu, Brasil"},
 es:{tag:"Tu puerta al mundo en un solo lugar",news:"Noticias",markets:"Mercados",quakes:"Sismos",weather:"Clima",location:"Ubicación",ai:"AI",live:"EN VIVO",noLive:"Sin titulares urgentes en las últimas 2 horas",noNews:"Sin titulares en las últimas 2 horas aún",tension:"Índice de tensión",low:"bajo",mid:"medio",high:"alto",src:"Fuentes",updated:"Actualizado",searchPh:"Buscar un país…",search:"Buscar",detecting:"Detectando tu ciudad automáticamente…",localNews:"Noticias de tu ciudad",localWeather:"Clima en tu ciudad",games:"Juegos",ad:"Espacio publicitario",min:"hace {n} min",now:"ahora",tensionWhy:"Calculado solo con titulares urgentes de las últimas 2 horas.",sponsor:"Patrocinado por Caminhos da Síria Restaurante, Foz do Iguaçu, Brasil"}}[lang];
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-$("#ad").textContent=T.ad+" · "+T.sponsor;$("#gameBtn").innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8b64c" stroke-width="1.8"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="16" cy="11" r="1" fill="#e8b64c"/><circle cx="18.5" cy="14" r="1" fill="#e8b64c"/></svg>'+T.games;try{let v=(+localStorage.getItem("msViews")||0)+1;localStorage.setItem("msViews",v);$("#views").textContent=v}catch(e){}const dl=()=>{$("#dateline").innerHTML="<span>"+esc(new Intl.DateTimeFormat(lang,{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date())+" ("+T.now+")")+"</span><span class=\"dot\"></span>"};dl();setInterval(dl,20000);$("#year").textContent=new Date().getFullYear();
+$("#ad").textContent=T.ad+" · "+T.sponsor;$("#gameBtn").innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8b64c" stroke-width="1.8"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="16" cy="11" r="1" fill="#e8b64c"/><circle cx="18.5" cy="14" r="1" fill="#e8b64c"/></svg>'+T.games;try{let v=(+localStorage.getItem("msViews")||0)+1;localStorage.setItem("msViews",v);$("#views").textContent=v}catch(e){}const dl=()=>{$("#dateline").innerHTML="<span>"+esc(new Intl.DateTimeFormat(lang,{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date())+" ("+T.now+")")+"</span><span class=\"dot\"></span>"};dl();setTimeout(()=>{dl();setInterval(dl,60000)},60000-Date.now()%60000+50);$("#year").textContent=new Date().getFullYear();
 const CN={ar:["UTC","ساو باولو","دمشق","مكة","دبي"],pt:["UTC","São Paulo","Damasco","Meca","Dubai"],en:["UTC","São Paulo","Damascus","Mecca","Dubai"],es:["UTC","São Paulo","Damasco","La Meca","Dubái"]}[lang];
 const CITIES=CN.map((n,i)=>[n,["UTC","America/Sao_Paulo","Asia/Damascus","Asia/Riyadh","Asia/Dubai"][i]]);
 let tensionVal=0;
@@ -153,7 +153,7 @@ $("#clocks").innerHTML=CITIES.map(([n,tz])=>`<div class="clock"><b>${f(tz)}</b><
 const lab=tensionVal<25?T.low:tensionVal<60?T.mid:T.high;
 $("#tension").title=T.tensionWhy;
 $("#tension").innerHTML=`<div class="tTop"><span class="tLab">${T.tension}</span><b>${tensionVal}</b><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38b6e8" stroke-width="1.8"><path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4.5-5"/></svg></div><div id="tBar"><div id="tFill" style="width:${Math.max(2,tensionVal)}%"></div></div><div class="tLow">${T.tension} ${lab} ▼</div>`;}
-clocks();setInterval(clocks,20000);
+clocks();setTimeout(()=>{clocks();setInterval(clocks,60000)},60000-Date.now()%60000+50);
 /* Globe: light sphere, country borders (world-atlas), real day/night, gold terminator, lit points */
 let land=null;fetch("https://unpkg.com/world-atlas@2/countries-110m.json").then(r=>r.json()).then(t=>{if(window.topojson)land=topojson.feature(t,t.objects.countries)}).catch(()=>{});
 const pts=[[-25.5,-54.6],[33.5,36.3],[21.4,39.8],[25.2,55.3],[-23.5,-46.6],[51.5,-0.1],[40.7,-74],[35.7,139.7],[30,31.2],[-33.9,18.4]];
