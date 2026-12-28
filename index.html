@@ -174,10 +174,11 @@ pt:{tag:"Seu portal para o mundo em um só lugar",news:"Notícias",markets:"Merc
 en:{tag:"Your gateway to the world in one place",news:"News",markets:"Markets",quakes:"Earthquakes",weather:"Weather",location:"Location",ai:"AI",live:"LIVE",noLive:"No urgent headlines in the last 2 hours",noNews:"No headlines in the last 2 hours yet",tension:"Tension index",low:"low",mid:"medium",high:"high",src:"Sources",updated:"Updated",searchPh:"Search a country…",search:"Search",detecting:"Detecting your city automatically…",localNews:"Your city news",localWeather:"Your city weather",games:"Games",ad:"Advertising space",min:"{n} min ago",now:"now",tensionWhy:"Computed only from urgent headlines in the last 2 hours.",sponsor:"Sponsored by Caminhos da Síria Restaurante, Foz do Iguaçu, Brasil"},
 es:{tag:"Tu puerta al mundo en un solo lugar",news:"Noticias",markets:"Mercados",quakes:"Sismos",weather:"Clima",location:"Ubicación",ai:"AI",live:"EN VIVO",noLive:"Sin titulares urgentes en las últimas 2 horas",noNews:"Sin titulares en las últimas 2 horas aún",tension:"Índice de tensión",low:"bajo",mid:"medio",high:"alto",src:"Fuentes",updated:"Actualizado",searchPh:"Buscar un país…",search:"Buscar",detecting:"Detectando tu ciudad automáticamente…",localNews:"Noticias de tu ciudad",localWeather:"Clima en tu ciudad",games:"Juegos",ad:"Espacio publicitario",min:"hace {n} min",now:"ahora",tensionWhy:"Calculado solo con titulares urgentes de las últimas 2 horas.",sponsor:"Patrocinado por Caminhos da Síria Restaurante, Foz do Iguaçu, Brasil"}}[lang];
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-$("#searchTitle").textContent=T.search;$("#sq").placeholder=T.searchPh;$("#sb").textContent=T.search;const LOAD={ar:"جارٍ جلب العناوين العاجلة…",pt:"Buscando manchetes urgentes…",en:"Loading urgent headlines…",es:"Cargando titulares urgentes…"}[lang];window.__setTicker=txt=>{const b=$("#liveBadge");b.style.display="flex";b.innerHTML="<span style=\"width:10px;height:10px;border-radius:50%;background:#fff;display:inline-block\"></span>"+esc(T.live);$("#tickerInner").innerHTML="<span>"+esc(txt)+"</span><span>"+esc(txt)+"</span>"};__setTicker(LOAD+"  •  "+LOAD);$("#ad").textContent=T.ad+" · "+T.sponsor;$("#gameBtn").innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8b64c" stroke-width="1.8"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="16" cy="11" r="1" fill="#e8b64c"/><circle cx="18.5" cy="14" r="1" fill="#e8b64c"/></svg>'+T.games;try{let v=(+localStorage.getItem("msViews")||0)+1;localStorage.setItem("msViews",v);$("#views").textContent=v}catch(e){}const dl=()=>{$("#dateline").innerHTML="<span>"+esc(new Intl.DateTimeFormat(lang,{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date())+" ("+T.now+")")+"</span><span class=\"dot\"></span>"};dl();setTimeout(()=>{dl();setInterval(dl,60000)},60000-Date.now()%60000+50);$("#year").textContent=new Date().getFullYear();
+$("#searchTitle").textContent=T.search;$("#sq").placeholder=T.searchPh;$("#sb").textContent=T.search;const LOAD={ar:"جارٍ جلب العناوين العاجلة…",pt:"Buscando manchetes urgentes…",en:"Loading urgent headlines…",es:"Cargando titulares urgentes…"}[lang];window.__setTicker=txt=>{const b=$("#liveBadge");b.style.display="flex";b.innerHTML="<span style=\"width:10px;height:10px;border-radius:50%;background:#fff;display:inline-block\"></span>"+esc(T.live);$("#tickerInner").innerHTML="<span>"+esc(txt)+"</span><span>"+esc(txt)+"</span>"};try{const ct=JSON.parse(localStorage.getItem("msTicker_"+lang)||"null");__setTicker(ct&&Date.now()-ct.t<2*3600e3?ct.txt:LOAD+"  •  "+LOAD)}catch(e){__setTicker(LOAD+"  •  "+LOAD)}
+window.__cacheTicker=txt=>{try{localStorage.setItem("msTicker_"+lang,JSON.stringify({txt,t:Date.now()}))}catch(e){}};$("#ad").textContent=T.ad+" · "+T.sponsor;$("#gameBtn").innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8b64c" stroke-width="1.8"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="16" cy="11" r="1" fill="#e8b64c"/><circle cx="18.5" cy="14" r="1" fill="#e8b64c"/></svg>'+T.games;try{let v=(+localStorage.getItem("msViews")||0)+1;localStorage.setItem("msViews",v);$("#views").textContent=v}catch(e){}const dl=()=>{$("#dateline").innerHTML="<span>"+esc(new Intl.DateTimeFormat(lang,{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date())+" ("+T.now+")")+"</span><span class=\"dot\"></span>"};dl();setTimeout(()=>{dl();setInterval(dl,60000)},60000-Date.now()%60000+50);$("#year").textContent=new Date().getFullYear();
 const CN={ar:["UTC","ساو باولو","دمشق","مكة","دبي"],pt:["UTC","São Paulo","Damasco","Meca","Dubai"],en:["UTC","São Paulo","Damascus","Mecca","Dubai"],es:["UTC","São Paulo","Damasco","La Meca","Dubái"]}[lang];
 const CITIES=CN.map((n,i)=>[n,["UTC","America/Sao_Paulo","Asia/Damascus","Asia/Riyadh","Asia/Dubai"][i]]);
-let tensionVal=0;
+let tensionVal=0;try{const tc=JSON.parse(localStorage.getItem('msTension')||'null');if(tc&&Date.now()-tc.t<6*3600e3)tensionVal=tc.v}catch(e){}
 function clocks(){const f=tz=>new Intl.DateTimeFormat(lang,{hour:"2-digit",minute:"2-digit",timeZone:tz,hour12:false}).format(new Date());
 $("#clocks").innerHTML=CITIES.map(([n,tz])=>`<div class="clock"><b>${f(tz)}</b><span>${n}</span></div>`).join("");
 const lab=tensionVal<25?T.low:tensionVal<60?T.mid:T.high;
@@ -187,24 +188,50 @@ clocks();setTimeout(()=>{clocks();setInterval(clocks,60000)},60000-Date.now()%60
 /* Globe: light sphere, country borders (world-atlas), real day/night, gold terminator, lit points */
 let land=null;
 const pts=[[-25.5,-54.6],[33.5,36.3],[21.4,39.8],[25.2,55.3],[-23.5,-46.6],[51.5,-0.1],[40.7,-74],[35.7,139.7],[30,31.2],[-33.9,18.4]];
-let rot=-40;function globe(){try{const c=$("#globe");const cw=Math.round(c.clientWidth||Math.min(innerWidth,520));if(c.width!==cw*2){c.width=cw*2;c.height=cw*2}const x=c.getContext("2d"),W=c.width,cx=W/2,cy=W/2,R=W/2-16;rot=(rot+0.14)%360;
+let rot=-40,earthImg=null,earthData=null;{const im=new Image();im.crossOrigin="anonymous";
+im.onload=()=>{try{const oc=document.createElement("canvas");oc.width=720;oc.height=360;const ox=oc.getContext("2d",{willReadFrequently:true});ox.drawImage(im,0,0,720,360);earthData=ox.getImageData(0,0,720,360);earthImg=im}catch(e){}};
+im.onerror=()=>{const im2=new Image();im2.crossOrigin="anonymous";im2.onload=im.onload;im2.src="https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/earth_atmos_2048.jpg"};
+im.src="https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg"}
+const texC=document.createElement("canvas");texC.width=texC.height=360;const texX=texC.getContext("2d",{willReadFrequently:true});
+let frameN=0;
+function globe(){try{const c=$("#globe");const cw=Math.round(c.clientWidth||Math.min(innerWidth,520));if(c.width!==cw*2){c.width=cw*2;c.height=cw*2}const x=c.getContext("2d"),W=c.width,cx=W/2,cy=W/2,R=W/2-16;rot=(rot+0.14)%360;
 x.clearRect(0,0,W,W);
 const g=x.createRadialGradient(cx-R*.45,cy+R*.35,R*.1,cx,cy,R);g.addColorStop(0,"#d8f2fd");g.addColorStop(.55,"#8fc6e2");g.addColorStop(1,"#4a7fa5");
 x.beginPath();x.arc(cx,cy,R,0,7);x.fillStyle=g;x.fill();
 x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.clip();
+let textured=false;
+if(earthData&&(frameN++%1===0)){try{const S=360,img=texX.createImageData(S,S),d=img.data,ed=earthData.data,phi0=12*Math.PI/180,clon=-rot*Math.PI/180;
+const sunLon0=180-15*((new Date()).getUTCHours()+(new Date()).getUTCMinutes()/60),sunLat0=-23.4*Math.cos(((new Date()).getMonth()+(new Date()).getDate()/30)/12*2*Math.PI);
+const sl=sunLon0*Math.PI/180,sb=sunLat0*Math.PI/180,sx=Math.cos(sb)*Math.sin(sl),sy=Math.sin(sb),sz=Math.cos(sb)*Math.cos(sl);
+for(let j=0;j<S;j++){const ny=1-(j+0.5)/(S/2);for(let i=0;i<S;i++){const nx=(i+0.5)/(S/2)-1,rho2=nx*nx+ny*ny,o=(j*S+i)*4;
+if(rho2>1){d[o+3]=0;continue}const rho=Math.sqrt(rho2),c=Math.asin(Math.min(1,rho)),sc=Math.sin(c),cc=Math.cos(c);
+const lat=rho<1e-6?phi0:Math.asin(cc*Math.sin(phi0)+ny*sc*Math.cos(phi0)/rho);
+const lon=clon+Math.atan2(nx*sc,rho*Math.cos(phi0)*cc-ny*Math.sin(phi0)*sc);
+let u=((lon*180/Math.PI+180)%360+360)%360/360,v=(90-lat*180/Math.PI)/180;
+const ti=((Math.min(359,Math.max(0,v*360|0)))*720+Math.min(719,Math.max(0,u*720|0)))*4;
+const px=Math.cos(lat)*Math.sin(lon),py=Math.sin(lat),pz=Math.cos(lat)*Math.cos(lon),dot=px*sx+py*sy+pz*sz;
+let f=dot>0.12?1:dot<-0.12?0.42:0.42+0.58*(dot+0.12)/0.24;
+d[o]=ed[ti]*f;d[o+1]=ed[ti+1]*f;d[o+2]=ed[ti+2]*f;d[o+3]=255;
+if(Math.abs(dot)<0.025){d[o]=232;d[o+1]=182;d[o+2]=76}}}
+texX.putImageData(img,0,0);x.imageSmoothingEnabled=true;x.drawImage(texC,cx-R,cy-R,2*R,2*R);textured=true}catch(e){}}
 const now=new Date(),sunLon=180-15*(now.getUTCHours()+now.getUTCMinutes()/60),sunLat=-23.4*Math.cos((now.getMonth()+now.getDate()/30)/12*2*Math.PI);
 const proj=(lo,la)=>{const loR=(lo+rot)*Math.PI/180,laR=la*Math.PI/180,phi0=12*Math.PI/180;
 const cosc=Math.sin(phi0)*Math.sin(laR)+Math.cos(phi0)*Math.cos(laR)*Math.cos(loR);
 return[cx+R*Math.cos(laR)*Math.sin(loR),cy-R*(Math.cos(phi0)*Math.sin(laR)-Math.sin(phi0)*Math.cos(laR)*Math.cos(loR)),cosc]};
-{const CONT=[[[-168,66],[-140,70],[-125,49],[-117,33],[-97,26],[-90,21],[-83,9],[-79,9],[-92,15],[-105,20],[-114,29],[-124,40],[-132,56],[-155,71]],[[-79,9],[-72,12],[-60,8],[-50,0],[-35,-8],[-41,-23],[-52,-33],[-58,-39],[-65,-45],[-69,-52],[-74,-50],[-73,-37],[-70,-18],[-75,-15],[-80,-4]],[[-17,15],[-10,31],[10,37],[32,31],[43,12],[51,12],[48,-5],[40,-15],[33,-26],[19,-35],[12,-18],[9,-1],[-8,4],[-17,15]],[[-9,43],[0,46],[-5,50],[5,53],[10,57],[18,56],[21,60],[30,70],[45,68],[60,69],[90,75],[130,72],[170,66],[178,65],[162,60],[142,50],[127,40],[122,31],[108,12],[100,6],[92,16],[88,22],[72,20],[61,25],[48,30],[36,36],[27,37],[19,42],[12,44],[3,43]],[ [113,-22],[114,-34],[118,-35],[129,-32],[137,-35],[145,-38],[150,-37],[153,-27],[146,-19],[142,-11],[136,-12],[132,-11],[126,-14],[122,-17],[113,-22]]];
+if(!textured){const CONT=[[[-168,66],[-140,70],[-125,49],[-117,33],[-97,26],[-90,21],[-83,9],[-79,9],[-92,15],[-105,20],[-114,29],[-124,40],[-132,56],[-155,71]],[[-79,9],[-72,12],[-60,8],[-50,0],[-35,-8],[-41,-23],[-52,-33],[-58,-39],[-65,-45],[-69,-52],[-74,-50],[-73,-37],[-70,-18],[-75,-15],[-80,-4]],[[-17,15],[-10,31],[10,37],[32,31],[43,12],[51,12],[48,-5],[40,-15],[33,-26],[19,-35],[12,-18],[9,-1],[-8,4],[-17,15]],[[-9,43],[0,46],[-5,50],[5,53],[10,57],[18,56],[21,60],[30,70],[45,68],[60,69],[90,75],[130,72],[170,66],[178,65],[162,60],[142,50],[127,40],[122,31],[108,12],[100,6],[92,16],[88,22],[72,20],[61,25],[48,30],[36,36],[27,37],[19,42],[12,44],[3,43]],[ [113,-22],[114,-34],[118,-35],[129,-32],[137,-35],[145,-38],[150,-37],[153,-27],[146,-19],[142,-11],[136,-12],[132,-11],[126,-14],[122,-17],[113,-22]]];
 x.fillStyle="rgba(105,196,112,.92)";x.strokeStyle="rgba(4,64,44,.95)";x.lineWidth=3.2;
 CONT.forEach(poly=>{x.beginPath();let started=false;poly.forEach(([lo,la])=>{const[px,py,v]=proj(lo,la);if(v>0){started?x.lineTo(px,py):x.moveTo(px,py);started=true}});if(started){x.closePath();x.fill();x.stroke();x.strokeStyle="rgba(255,255,255,.95)";x.lineWidth=1.3;x.stroke();x.strokeStyle="rgba(4,64,44,.95)";x.lineWidth=3.2}})}
 /* night shading + gold terminator, no CDN */
-{const[slon,slat]=[sunLon,sunLat];const[px,py,v]=proj(slon+180,-slat);
-const ng=x.createRadialGradient(px,py,R*.1,px,py,R*1.15);ng.addColorStop(0,"rgba(60,45,5,.55)");ng.addColorStop(.75,"rgba(60,45,5,.28)");ng.addColorStop(1,"rgba(60,45,5,0)");
-x.fillStyle=ng;x.fillRect(cx-R,cy-R,2*R,2*R);
-x.beginPath();for(let la=-85;la<=85;la+=3){const lo=slon+90;const[a,b,vv]=proj(lo,la);if(vv>-0.2){la===-85?x.moveTo(a,b):x.lineTo(a,b)}}
-x.strokeStyle="#e8b64c";x.lineWidth=3;x.stroke()}
+{const[slon,slat]=[sunLon,sunLat];
+if(!textured){const[px,py]=proj(slon+180,-slat);const ng=x.createRadialGradient(px,py,R*.1,px,py,R*1.15);
+ng.addColorStop(0,"rgba(10,15,40,.62)");ng.addColorStop(.75,"rgba(10,15,40,.32)");ng.addColorStop(1,"rgba(10,15,40,0)");
+x.fillStyle=ng;x.fillRect(cx-R,cy-R,2*R,2*R)}
+/* true solar terminator: cos(HA)=-tan(lat)tan(decl), gold line both branches */
+x.strokeStyle="#e8b64c";x.lineWidth=3;x.shadowColor="#e8b64c";x.shadowBlur=6;
+[1,-1].forEach(sg=>{x.beginPath();let st=false;for(let la=-88;la<=88;la+=2){
+const cv=-Math.tan(la*Math.PI/180)*Math.tan(slat*Math.PI/180);if(cv<-1||cv>1){st=false;continue}
+const lo=slon+sg*Math.acos(cv)*180/Math.PI;const[a,b,vv]=proj(lo,la);
+if(vv>0.01){st?x.lineTo(a,b):x.moveTo(a,b);st=true}else st=false}x.stroke()});x.shadowBlur=0}
 /* lit pulsing spots, projected every frame */
 const pulse=6+2.5*Math.sin(Date.now()/280);
 pts.forEach(([la,lo])=>{const[px,py,v]=proj(lo,la);if(v>0.08){x.beginPath();x.arc(px,py,pulse+7,0,7);x.fillStyle="rgba(61,255,122,.25)";x.fill();
@@ -216,7 +243,7 @@ const PANELS=[["news",T.news],["markets",T.markets],["quakes",T.quakes],["weathe
 const NICON={"news": "<path d=\"M5 4h13v16H5zM18 8h2v10a2 2 0 0 1-2 2M8 8h7M8 12h7M8 16h5\"/>", "markets": "<path d=\"M4 19L9 12l4 3 6-8M15 7h4v4\"/>", "quakes": "<path d=\"M3 8c3-3 6 3 9 0s6 3 9 0M3 13c3-3 6 3 9 0s6 3 9 0M3 18c3-3 6 3 9 0s6 3 9 0\"/>", "weather": "<circle cx=\"9\" cy=\"9\" r=\"3.5\"/><path d=\"M9 2v2M2 9h2M4 4l1.5 1.5M14 4l-1.5 1.5M7 21h10a4 4 0 0 0 .5-7.95A5.5 5.5 0 0 0 7 15.5 3.5 3.5 0 0 0 7 21z\"/>", "location": "<path d=\"M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.6\"/>", "ai": "<path d=\"M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z\"/>"};$("#nav").innerHTML=PANELS.map(([k,n])=>`<button data-p="${k}"><svg viewBox="0 0 24 24">${NICON[k]}</svg>${n}</button>`).join("");$("#searchBtn").onclick=()=>{const o=$("#searchOverlay"),open=!o.classList.contains("on");o.classList.toggle("on",open);$("#searchBtn").setAttribute("aria-expanded",open);if(open){o.scrollIntoView({behavior:"smooth",block:"nearest"});setTimeout(()=>$("#sq").focus(),80)}};
 $("#searchClose").onclick=()=>{$("#searchOverlay").classList.remove("on");$("#searchBtn").setAttribute("aria-expanded","false")};
 const doSearch=async()=>{const q=$("#sq").value.trim();if(!q)return;$("#sres").innerHTML="<p>…</p>";
-try{const r=await anyNews(q);const items=await Promise.all(r.slice(0,10).map(async h=>`<div class="item"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(await translate(h.title,h.lang))}</a><div class="meta">${esc(h.src)} · ${age(h.t)}</div></div>`));
+try{const r=await anyNews(q,q);const items=await Promise.all(r.slice(0,10).map(async h=>`<div class="item"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(await translate(h.title,h.lang))}</a><div class="meta">${esc(h.src)} · ${age(h.t)}</div></div>`));
 $("#sres").innerHTML=items.join("")||`<p>${T.noNews}</p>`}catch(e){$("#sres").innerHTML=`<p>${T.noNews}</p>`}};
 $("#sb").onclick=doSearch;$("#sq").addEventListener("keydown",e=>{if(e.key==="Enter")doSearch()});
 $("#main").innerHTML=PANELS.map(([k,n])=>`<section class="panel" id="p-${k}"><h2>${n}</h2><div class="body">…</div><div class="src"></div></section>`).join("");
@@ -251,32 +278,36 @@ if(lang==="pt"&&/war OR attack/i.test(q))return "guerra OR ataque OR crise";
 if(lang==="es"&&/war OR attack/i.test(q))return "guerra OR ataque OR crisis";return q}
 const gnews=q=>"https://news.google.com/rss/search?q="+encodeURIComponent(qLocal(q)+" when:2h")+"&"+GNLOC[lang];
 const gtop=()=>"https://news.google.com/rss?"+GNLOC[lang];
-function localFeeds(q){const b=BBCLOC[lang];return[rssNews(gnews(q),null,lang),rssNews(b[0],b[1],lang),rssNews(gtop(),null,lang)]}
-async function anyNews(q){let rs=await Promise.allSettled(localFeeds(q));
+function localFeeds(q,strict){const b=BBCLOC[lang];return strict?[rssNews(gnews(q),null,lang)]:[rssNews(gnews(q),null,lang),rssNews(b[0],b[1],lang),rssNews(gtop(),null,lang)]}
+async function anyNews(q,strict){let rs=await Promise.allSettled(localFeeds(q,strict));
 const seen=new Set(),out=[];const add=r=>{if(r.status==="fulfilled")r.value.forEach(h=>{const k=h.title.toLowerCase().slice(0,60);if(!seen.has(k)){seen.add(k);out.push(h)}})};
 rs.forEach(add);
 if(out.length<3&&lang!=="en"){const en=await Promise.allSettled([rssNews("https://news.google.com/rss/search?q="+encodeURIComponent(q+" when:2h")+"&hl=en-US&gl=US&ceid=US:en",null,"en"),
 rssNews("https://feeds.bbci.co.uk/news/world/rss.xml","BBC","en")]);en.forEach(add)}
-return out.sort((a,b)=>b.t-a.t)}
-async function loadNews(){try{let fastDone=false;const fast=h=>{if(!fastDone&&h&&h.length){fastDone=true;const u=h.filter(x=>URG.test(x.title));__setTicker((u.length?u:h).slice(0,8).map(x=>x.title).join("  •  "))}};
+let res=out.sort((a,b)=>b.t-a.t);
+if(strict){const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const terms=norm(strict).replace(/["()]/g,' ').split(/\s+or\s+|\s+/).filter(w=>w.length>2&&!['the','and','or'].includes(w));
+res=res.filter(h=>terms.some(t=>norm(h.title).includes(t)))}
+return res}
+async function loadNews(){try{let fastDone=false;const fast=h=>{if(h&&h.length){const u0=h.filter(x=>URG.test(x.title));tensionVal=Math.min(100,u0.length*9+h.length);clocks();try{localStorage.setItem('msTension',JSON.stringify({v:tensionVal,t:Date.now()}))}catch(e){}}if(!fastDone&&h&&h.length){fastDone=true;const u=h.filter(x=>URG.test(x.title));const ft=(u.length?u:h).slice(0,8).map(x=>x.title).join("  •  ");__setTicker(ft);__cacheTicker(ft)}};
 localFeeds("(war OR attack OR crisis)").forEach(pr=>pr.then(fast).catch(()=>{}));
 headlines=await anyNews("(war OR attack OR crisis OR election OR economy OR climate)");
-const urg=headlines.filter(h=>URG.test(h.title));tensionVal=Math.min(100,urg.length*9+headlines.length);clocks();
+const urg=headlines.filter(h=>URG.test(h.title));tensionVal=Math.min(100,urg.length*9+headlines.length);clocks();try{localStorage.setItem('msTension',JSON.stringify({v:tensionVal,t:Date.now()}))}catch(e){}
 const tick=(urg.length?urg:headlines).slice(0,8);$("#liveBadge").style.display="flex";$("#liveBadge").innerHTML="<span style=\"width:10px;height:10px;border-radius:50%;background:#fff;display:inline-block\"></span>"+esc(T.live);
 if(tick.length)__setTicker(tick.map(h=>h.title).join("  •  "));const tickTxt=tick.length?(await Promise.all(tick.map(h=>translate(h.title,h.lang)))).join("  •  "):T.noLive;
-__setTicker(tickTxt);
+__setTicker(tickTxt);if(tick.length)__cacheTicker(tickTxt);
 const items=await Promise.all(headlines.slice(0,15).map(async h=>`<div class="item"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(await translate(h.title,h.lang))}</a><div class="meta">${esc(h.src)} · ${age(h.t)}</div></div>`));
 setP("news",`<input id="cq" placeholder="${T.searchPh}"><button class="btn" id="cb">${T.search}</button><div id="cres"></div>`+(items.join("")||`<p>${T.noNews}</p>`),"Google News · BBC");
 $("#cb").onclick=async()=>{const q=$("#cq").value.trim();if(!q)return;$("#cres").innerHTML="…";
-try{const r=await anyNews(q);const cit=await Promise.all(r.slice(0,10).map(async h=>`<div class="item"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(await translate(h.title,h.lang))}</a><div class="meta">${esc(h.src)} · ${age(h.t)}</div></div>`));$("#cres").innerHTML=cit.length?cit.join(""):`<p>${T.noNews}</p>`}catch(e){$("#cres").innerHTML=`<p>${T.noNews}</p>`}};
+try{const r=await anyNews(q,q);const cit=await Promise.all(r.slice(0,10).map(async h=>`<div class="item"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(await translate(h.title,h.lang))}</a><div class="meta">${esc(h.src)} · ${age(h.t)}</div></div>`));$("#cres").innerHTML=cit.length?cit.join(""):`<p>${T.noNews}</p>`}catch(e){$("#cres").innerHTML=`<p>${T.noNews}</p>`}};
 }catch(e){__setTicker(T.noLive);setP("news",`<p>${T.noNews}</p>`,"Google News · BBC")}}
-async function loadMarkets(){try{const[fx,cg]=await Promise.all([jget("https://api.frankfurter.dev/v1/latest?base=USD&symbols=BRL,EUR"),
+async function loadMarkets(){try{const[fx,cg]=await Promise.all([jget("https://open.er-api.com/v6/latest/USD"),
 jget("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd,brl&include_24hr_change=true")]);
 const tile=(n,v)=>`<div class="tile">${n}<b>${v}</b></div>`;
 setP("markets",`<div class="grid">${tile("USD/BRL",fx.rates.BRL.toFixed(3))}${tile("EUR/USD",(1/fx.rates.EUR).toFixed(3))}
 ${tile("Bitcoin $",Math.round(cg.bitcoin.usd).toLocaleString(lang)+" ("+cg.bitcoin.usd_24h_change.toFixed(1)+"%)")}
 ${tile("Ethereum $",Math.round(cg.ethereum.usd).toLocaleString(lang)+" ("+cg.ethereum.usd_24h_change.toFixed(1)+"%)")}</div>
-<div class="meta">${fx.date}</div>`,"Frankfurter · CoinGecko")}catch(e){setP("markets","—","Frankfurter · CoinGecko")}}
+<div class="meta">${T.updated}: ${new Date((fx.time_last_update_unix||Date.now()/1000)*1000).toLocaleString(lang)}</div>`,"ExchangeRate-API · CoinGecko")}catch(e){setP("markets","—","ExchangeRate-API · CoinGecko")}}
 async function loadQuakes(){try{const d=await jget("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson");
 const f=d.features.slice(0,12);setP("quakes",f.map(q=>`<div class="item"><a href="${esc(q.properties.url)}" target="_blank" rel="noopener">M${q.properties.mag.toFixed(1)} — ${esc(q.properties.place)}</a><div class="meta">${age(q.properties.time)}</div></div>`).join("")||"—","USGS")}catch(e){setP("quakes","—","USGS")}}
 const WXP=[["Damascus",33.51,36.29],["São Paulo",-23.55,-46.63],["Foz do Iguaçu",-25.52,-54.58],["Mecca",21.42,39.83],["Dubai",25.2,55.27]];
@@ -304,7 +335,7 @@ const near=[...pts].sort((a,b)=>((a.lat-lat)**2+(a.lon-lon)**2)-((b.lat-lat)**2+
 let city=near.city,country=near.country||"";
 const tri=pts.some(p=>/santa terezinha|ciudad del este|puerto iguaz|foz do igua/i.test(p.city||""))||(lat>=-25.95&&lat<=-25.05&&lon>=-54.95&&lon<=-54.15);
 if(tri){city="Foz do Iguaçu";country="Brasil";lat=-25.52;lon=-54.58}
-const[news,w]=await Promise.all([anyNews(`"${city}"`).catch(()=>[]),wx(lat,lon).catch(()=>null)]);
+const[news,w]=await Promise.all([anyNews(`"${city}"`,city).catch(()=>[]),wx(lat,lon).catch(()=>null)]);
 const items=await Promise.all(news.slice(0,8).map(async h=>`<div class="item"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(await translate(h.title,h.lang))}</a><div class="meta">${esc(h.src)} · ${age(h.t)}</div></div>`));
 setP("location",`<h2>${esc(city)}</h2><h3>${T.localNews}</h3>${items.join("")||`<p>${T.noNews}</p>`}
 <h3>${T.localWeather}</h3>${w?`<div class="tile"><b>${Math.round(w.current.temperature_2m)}°</b><span class="meta">${Math.round(w.daily.temperature_2m_min[0])}° / ${Math.round(w.daily.temperature_2m_max[0])}°</span></div>`:"—"}`,
