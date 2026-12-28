@@ -5,17 +5,17 @@
 <meta name="description" content="MAGYA STATION — live world monitor: news, markets, earthquakes, weather, your city and AI. Sponsored by Caminhos da Síria Restaurante, Foz do Iguaçu, Brasil.">
 <style>
 :root{--bg:#04101f;--bg2:#08233f;--sky:#5db9e8;--gold:#e8b64c;--txt:#eef6fd;--mut:#9fc3dd;--card:rgba(10,38,66,.72);--line:rgba(93,185,232,.35)}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(120% 90% at 50% 0%,#0b2c4f 0%,var(--bg) 60%);color:var(--txt);min-height:100dvh;padding-bottom:64px}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(120% 90% at 50% 0%,#0b2c4f 0%,var(--bg) 60%);color:var(--txt);min-height:100dvh;padding-bottom:110px}
 a{color:var(--sky)}header{padding:14px 14px 4px;text-align:center;position:relative}
 h1{margin:0;font-size:clamp(24px,6vw,40px);letter-spacing:2px;color:var(--gold)}
 .sub{color:var(--mut);font-size:14px;margin-top:2px}
-.icons{position:absolute;left:12px;top:64px;display:flex;gap:8px;direction:ltr}
+.icons{display:flex;gap:8px;direction:ltr;justify-content:center;margin-top:8px}
 .icons a{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;text-decoration:none;font-weight:800;font-size:12px;color:var(--txt);background:var(--card)}
 #tickerWrap{margin:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;display:flex;align-items:stretch}
 #liveBadge{background:#c0392b;color:#fff;font-weight:800;padding:10px 12px;display:none;align-items:center}
 #ticker{flex:1;overflow:hidden;white-space:nowrap;padding:10px 0}
-#tickerInner{display:inline-block;padding-inline-start:100%;animation:scroll 40s linear infinite;font-size:17px}
-@keyframes scroll{to{transform:translateX(-100%)}}[dir=rtl] #tickerInner{animation-name:scrollR}@keyframes scrollR{to{transform:translateX(100%)}}
+#tickerInner{display:inline-block;padding:0 14px;animation:scroll 45s linear infinite;font-size:17px}
+@keyframes scroll{0%,15%{transform:translateX(0)}85%,100%{transform:translateX(calc(-100% + 90vw))}}[dir=rtl] #tickerInner{animation-name:scrollR}@keyframes scrollR{0%,15%{transform:translateX(0)}85%,100%{transform:translateX(calc(100% - 90vw))}}
 #globeWrap{display:grid;place-items:center;padding:2px}canvas#globe{width:min(88vw,430px);height:min(88vw,430px)}
 #clocks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:4px 10px}
 .clock{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;text-align:center;min-width:92px}
@@ -33,7 +33,7 @@ section.panel.on{display:block}section h2{margin:0 0 10px;color:var(--gold);font
 .tile{background:rgba(4,16,31,.55);border:1px solid var(--line);border-radius:12px;padding:12px}.tile b{font-size:20px;color:var(--sky);display:block}
 input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#04101f;color:var(--txt);font-size:16px}
 .btn{background:var(--gold);color:#201503;border:0;border-radius:12px;padding:12px 18px;font-weight:800;cursor:pointer;margin-top:10px}
-#gameBtn{position:fixed;inset-inline-end:14px;bottom:76px;background:var(--gold);color:#201503;border:0;border-radius:999px;padding:12px 18px;font-weight:900;box-shadow:0 6px 20px rgba(0,0,0,.5);z-index:5;cursor:pointer}
+#gameBtn{position:fixed;inset-inline-end:14px;bottom:84px;background:var(--gold);color:#201503;border:0;border-radius:999px;padding:12px 18px;font-weight:900;box-shadow:0 6px 20px rgba(0,0,0,.5);z-index:5;cursor:pointer}
 #games{position:fixed;inset:0;background:rgba(2,8,18,.92);display:none;z-index:9;overflow:auto;padding:18px}
 #games.on{display:block}.game{background:var(--bg2);border:1px solid var(--gold);border-radius:16px;padding:16px;margin:12px auto;max-width:560px}
 .prize{color:var(--gold);font-weight:700}.close{float:inline-end;background:none;border:1px solid var(--line);color:var(--txt);border-radius:50%;width:36px;height:36px;cursor:pointer}
@@ -71,7 +71,8 @@ en:{tag:"Your gateway to the world in one place",news:"News",markets:"Markets",q
 es:{tag:"Tu puerta al mundo en un solo lugar",news:"Noticias",markets:"Mercados",quakes:"Sismos",weather:"Clima",location:"Ubicación",ai:"AI",live:"EN VIVO",noLive:"Sin titulares urgentes en las últimas 2 horas",noNews:"Sin titulares en las últimas 2 horas aún",tension:"Índice de tensión",low:"bajo",mid:"medio",high:"alto",src:"Fuentes",updated:"Actualizado",searchPh:"Buscar un país…",search:"Buscar",detecting:"Detectando tu ciudad automáticamente…",localNews:"Noticias de tu ciudad",localWeather:"Clima en tu ciudad",games:"🎮 Juega y gana",ad:"Espacio publicitario",min:"hace {n} min",now:"ahora",tensionWhy:"Calculado solo con titulares urgentes de las últimas 2 horas.",sponsor:"Patrocinado por Caminhos da Síria Restaurante, Foz do Iguaçu, Brasil"}}[lang];
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 $("#tagline").textContent=T.tag;$("#ad").textContent=T.ad+" · "+T.sponsor;$("#gameBtn").textContent=T.games;$("#year").textContent=new Date().getFullYear();
-const CITIES=[["UTC","UTC"],["São Paulo","America/Sao_Paulo"],["Damascus","Asia/Damascus"],["Mecca","Asia/Riyadh"],["Dubai","Asia/Dubai"]];
+const CN={ar:["UTC","ساو باولو","دمشق","مكة","دبي"],pt:["UTC","São Paulo","Damasco","Meca","Dubai"],en:["UTC","São Paulo","Damascus","Mecca","Dubai"],es:["UTC","São Paulo","Damasco","La Meca","Dubái"]}[lang];
+const CITIES=CN.map((n,i)=>[n,["UTC","America/Sao_Paulo","Asia/Damascus","Asia/Riyadh","Asia/Dubai"][i]]);
 let tensionVal=0;
 function clocks(){const f=tz=>new Intl.DateTimeFormat(lang,{hour:"2-digit",minute:"2-digit",timeZone:tz,hour12:false}).format(new Date());
 $("#clocks").innerHTML=CITIES.map(([n,tz])=>`<div class="clock"><b>${f(tz)}</b><span>${n}</span></div>`).join("")+
@@ -107,15 +108,23 @@ let headlines=[];
 async function gdelt(q){const u="https://api.gdeltproject.org/api/v2/doc/doc?query="+encodeURIComponent(q)+"&mode=artlist&maxrecords=30&timespan=2h&sort=datedesc&format=json";
 const d=await jget(u);return(d.articles||[]).map(a=>({title:a.title,url:a.url,src:a.domain,t:Date.parse(a.seendate.replace(/(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z/,"$1-$2-$3T$4:$5:$6Z"))}))
 .filter(a=>a.title&&Date.now()-a.t<=2*3600e3)}
-async function loadNews(){try{headlines=await gdelt("(war OR attack OR crisis OR election OR economy OR climate) sourcelang:english");
+async function rssNews(feed,src){const d=await jget("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(feed));
+return(d.items||[]).map(i=>({title:i.title.replace(/ - [^-]+$/,""),url:i.link,src:src||(i.title.match(/ - ([^-]+)$/)||[])[1]||"News",t:Date.parse(i.pubDate.replace(" ","T")+"Z")}))
+.filter(a=>a.title&&Date.now()-a.t<=2*3600e3&&a.t<=Date.now()+5*60e3)}
+const gnews=q=>"https://news.google.com/rss/search?q="+encodeURIComponent(q+" when:2h")+"&hl=en-US&gl=US&ceid=US:en";
+async function anyNews(q){const rs=await Promise.allSettled([gdelt(q+" sourcelang:english"),rssNews(gnews(q)),
+rssNews("https://feeds.bbci.co.uk/news/world/rss.xml","BBC"),rssNews("https://www.aljazeera.com/xml/rss/all.xml","Al Jazeera")]);
+const seen=new Set(),out=[];rs.forEach(r=>{if(r.status==="fulfilled")r.value.forEach(h=>{const k=h.title.toLowerCase().slice(0,60);if(!seen.has(k)){seen.add(k);out.push(h)}})});
+return out.sort((a,b)=>b.t-a.t)}
+async function loadNews(){try{headlines=await anyNews("(war OR attack OR crisis OR election OR economy OR climate)");
 const urg=headlines.filter(h=>URG.test(h.title));tensionVal=Math.min(100,urg.length*9+headlines.length);clocks();
 const tick=urg.length?urg.slice(0,8):[];$("#liveBadge").style.display=tick.length?"flex":"none";$("#liveBadge").textContent=T.live;
 $("#tickerInner").textContent=tick.length?(await Promise.all(tick.map(h=>translate(h.title)))).join("  •  "):T.noLive;
 const items=await Promise.all(headlines.slice(0,15).map(async h=>`<div class="item"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(await translate(h.title))}</a><div class="meta">${esc(h.src)} · ${age(h.t)}</div></div>`));
-setP("news",`<input id="cq" placeholder="${T.searchPh}"><button class="btn" id="cb">${T.search}</button><div id="cres"></div>`+(items.join("")||`<p>${T.noNews}</p>`),"GDELT");
+setP("news",`<input id="cq" placeholder="${T.searchPh}"><button class="btn" id="cb">${T.search}</button><div id="cres"></div>`+(items.join("")||`<p>${T.noNews}</p>`),"GDELT · Google News · BBC · Al Jazeera");
 $("#cb").onclick=async()=>{const q=$("#cq").value.trim();if(!q)return;$("#cres").innerHTML="…";
-try{const r=await gdelt(q);$("#cres").innerHTML=r.length?r.slice(0,10).map(h=>`<div class="item"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.title)}</a><div class="meta">${esc(h.src)} · ${age(h.t)}</div></div>`).join(""):`<p>${T.noNews}</p>`}catch(e){$("#cres").innerHTML=`<p>${T.noNews}</p>`}};
-}catch(e){$("#tickerInner").textContent=T.noLive;setP("news",`<p>${T.noNews}</p>`,"GDELT")}}
+try{const r=await anyNews(q);$("#cres").innerHTML=r.length?r.slice(0,10).map(h=>`<div class="item"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.title)}</a><div class="meta">${esc(h.src)} · ${age(h.t)}</div></div>`).join(""):`<p>${T.noNews}</p>`}catch(e){$("#cres").innerHTML=`<p>${T.noNews}</p>`}};
+}catch(e){$("#tickerInner").textContent=T.noLive;setP("news",`<p>${T.noNews}</p>`,"GDELT · Google News · BBC · Al Jazeera")}}
 async function loadMarkets(){try{const[fx,cg]=await Promise.all([jget("https://api.frankfurter.dev/v1/latest?base=USD&symbols=BRL,EUR"),
 jget("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd,brl&include_24hr_change=true")]);
 const tile=(n,v)=>`<div class="tile">${n}<b>${v}</b></div>`;
@@ -130,18 +139,21 @@ async function wx(lat,lon){return jget(`https://api.open-meteo.com/v1/forecast?l
 async function loadWeather(){try{const r=await Promise.all(WXP.map(async([n,la,lo])=>{const d=await wx(la,lo);
 return`<div class="tile">${n}<b>${Math.round(d.current.temperature_2m)}°</b><span class="meta">${Math.round(d.daily.temperature_2m_min[0])}° / ${Math.round(d.daily.temperature_2m_max[0])}°</span></div>`}));
 setP("weather",`<div class="grid">${r.join("")}</div>`,"Open-Meteo")}catch(e){setP("weather","—","Open-Meteo")}}
-async function loadAI(){try{const d=await jget("https://hn.algolia.com/api/v1/search_by_date?query=artificial%20intelligence&tags=story&hitsPerPage=30");
-const h=d.hits.filter(x=>x.title&&Date.now()-x.created_at_i*1000<=2*3600e3).slice(0,12);
-const items=await Promise.all(h.map(async x=>`<div class="item"><a href="${esc(x.url||"https://news.ycombinator.com/item?id="+x.objectID)}" target="_blank" rel="noopener">${esc(await translate(x.title))}</a><div class="meta">Hacker News · ${age(x.created_at_i*1000)}</div></div>`));
-setP("ai",items.join("")||`<p>${T.noNews}</p>`,"Hacker News (Algolia)")}catch(e){setP("ai",`<p>${T.noNews}</p>`,"Hacker News")}}
-async function loadLocation(){setP("location",`<p>${T.detecting}</p>`,"ipapi.co · GDELT · Open-Meteo");
+async function loadAI(){try{const[d,gn]=await Promise.all([jget("https://hn.algolia.com/api/v1/search_by_date?query=AI&tags=story&hitsPerPage=30").catch(()=>({hits:[]})),
+rssNews(gnews("(artificial intelligence OR OpenAI OR ChatGPT)")).catch(()=>[])]);
+const h=[...d.hits.filter(x=>x.title&&/\b(AI|GPT|LLM|OpenAI|Anthropic|Gemini|model)\b/i.test(x.title)&&Date.now()-x.created_at_i*1000<=2*3600e3)
+.map(x=>({title:x.title,url:x.url||"https://news.ycombinator.com/item?id="+x.objectID,src:"Hacker News",t:x.created_at_i*1000})),...gn]
+.sort((a,b)=>b.t-a.t).slice(0,12);
+const items=await Promise.all(h.map(async x=>`<div class="item"><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(await translate(x.title))}</a><div class="meta">${esc(x.src)} · ${age(x.t)}</div></div>`));
+setP("ai",items.join("")||`<p>${T.noNews}</p>`,"Hacker News · Google News")}catch(e){setP("ai",`<p>${T.noNews}</p>`,"Hacker News · Google News")}}
+async function loadLocation(){setP("location",`<p>${T.detecting}</p>`,"ipapi.co · Google News · Open-Meteo");
 try{let d;try{d=await jget("https://ipapi.co/json/")}catch(e){const w=await jget("https://ipwho.is/");d={city:w.city,country_name:w.country,latitude:w.latitude,longitude:w.longitude}}
 let city=d.city||"";if(/santa terezinha|ciudad del este|puerto iguazu/i.test(city)||(Math.abs(d.latitude+25.52)<0.6&&Math.abs(d.longitude+54.58)<0.6))city="Foz do Iguaçu";
-const[news,w]=await Promise.all([gdelt(`"${city}" OR "${d.country_name}"`).catch(()=>[]),wx(d.latitude,d.longitude).catch(()=>null)]);
+const[news,w]=await Promise.all([anyNews(`"${city}" OR "${d.country_name}"`).catch(()=>[]),wx(d.latitude,d.longitude).catch(()=>null)]);
 const items=await Promise.all(news.slice(0,8).map(async h=>`<div class="item"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(await translate(h.title))}</a><div class="meta">${esc(h.src)} · ${age(h.t)}</div></div>`));
 setP("location",`<h2>${esc(city)}</h2><h3>${T.localNews}</h3>${items.join("")||`<p>${T.noNews}</p>`}
 <h3>${T.localWeather}</h3>${w?`<div class="tile"><b>${Math.round(w.current.temperature_2m)}°</b><span class="meta">${Math.round(w.daily.temperature_2m_min[0])}° / ${Math.round(w.daily.temperature_2m_max[0])}°</span></div>`:"—"}`,
-"ipapi.co · GDELT · Open-Meteo")}catch(e){setP("location",`<p>${T.noNews}</p>`,"ipapi.co")}}
+"ipapi.co · Google News · Open-Meteo")}catch(e){setP("location",`<p>${T.noNews}</p>`,"ipapi.co")}}
 loadNews();loadMarkets();loadQuakes();loadWeather();loadAI();loadLocation();
 setInterval(()=>{loadNews();loadMarkets();loadQuakes()},10*60e3);
 /* Games with approved prizes */
