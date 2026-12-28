@@ -216,7 +216,7 @@ const PANELS=[["news",T.news],["markets",T.markets],["quakes",T.quakes],["weathe
 const NICON={"news": "<path d=\"M5 4h13v16H5zM18 8h2v10a2 2 0 0 1-2 2M8 8h7M8 12h7M8 16h5\"/>", "markets": "<path d=\"M4 19L9 12l4 3 6-8M15 7h4v4\"/>", "quakes": "<path d=\"M3 8c3-3 6 3 9 0s6 3 9 0M3 13c3-3 6 3 9 0s6 3 9 0M3 18c3-3 6 3 9 0s6 3 9 0\"/>", "weather": "<circle cx=\"9\" cy=\"9\" r=\"3.5\"/><path d=\"M9 2v2M2 9h2M4 4l1.5 1.5M14 4l-1.5 1.5M7 21h10a4 4 0 0 0 .5-7.95A5.5 5.5 0 0 0 7 15.5 3.5 3.5 0 0 0 7 21z\"/>", "location": "<path d=\"M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.6\"/>", "ai": "<path d=\"M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z\"/>"};$("#nav").innerHTML=PANELS.map(([k,n])=>`<button data-p="${k}"><svg viewBox="0 0 24 24">${NICON[k]}</svg>${n}</button>`).join("");$("#searchBtn").onclick=()=>{const o=$("#searchOverlay"),open=!o.classList.contains("on");o.classList.toggle("on",open);$("#searchBtn").setAttribute("aria-expanded",open);if(open){o.scrollIntoView({behavior:"smooth",block:"nearest"});setTimeout(()=>$("#sq").focus(),80)}};
 $("#searchClose").onclick=()=>{$("#searchOverlay").classList.remove("on");$("#searchBtn").setAttribute("aria-expanded","false")};
 const doSearch=async()=>{const q=$("#sq").value.trim();if(!q)return;$("#sres").innerHTML="<p>…</p>";
-try{const r=await anyNews(q);const items=await Promise.all(r.slice(0,10).map(async h=>`<div class="item"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(await translate(h.title))}</a><div class="meta">${esc(h.src)} · ${age(h.t)}</div></div>`));
+try{const r=await anyNews(q);const items=await Promise.all(r.slice(0,10).map(async h=>`<div class="item"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(await translate(h.title,h.lang))}</a><div class="meta">${esc(h.src)} · ${age(h.t)}</div></div>`));
 $("#sres").innerHTML=items.join("")||`<p>${T.noNews}</p>`}catch(e){$("#sres").innerHTML=`<p>${T.noNews}</p>`}};
 $("#sb").onclick=doSearch;$("#sq").addEventListener("keydown",e=>{if(e.key==="Enter")doSearch()});
 $("#main").innerHTML=PANELS.map(([k,n])=>`<section class="panel" id="p-${k}"><h2>${n}</h2><div class="body">…</div><div class="src"></div></section>`).join("");
@@ -224,33 +224,52 @@ document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{const on=b.cl
 document.querySelectorAll("#nav button,.panel").forEach(e=>e.classList.remove("on"));if(!on){b.classList.add("on");$("#p-"+b.dataset.p).classList.add("on");$("#p-"+b.dataset.p).scrollIntoView({behavior:"smooth"})}});
 const setP=(k,html,src)=>{const p=$("#p-"+k);p.querySelector(".body").innerHTML=html;p.querySelector(".src").textContent=T.src+": "+src+" · "+T.updated+" "+new Date().toLocaleTimeString(lang,{hour:"2-digit",minute:"2-digit"})};
 const age=t=>{const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<2?T.now:T.min.replace("{n}",m)};
-async function jget(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
-async function translate(txt){if(lang==="en")return txt;try{const d=await jget("https://api.mymemory.translated.net/get?q="+encodeURIComponent(txt.slice(0,400))+"&langpair=en|"+lang);return d.responseData.translatedText||txt}catch(e){return txt}}
-const URG=/war|attack|strike|missile|killed|explosion|earthquake|flood|fire|crisis|invasion|bomb|dead|emergency/i;
+async function jget(u,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||9000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+const trCache=new Map();try{Object.entries(JSON.parse(localStorage.getItem("msTr_"+lang)||"{}")).forEach(([k,v])=>trCache.set(k,v))}catch(e){}
+async function translate(txt,src){txt=String(txt||"");if(!txt||src===lang)return txt;
+if(lang==="ar"&&/[\u0600-\u06FF]/.test(txt))return txt;
+if(trCache.has(txt))return trCache.get(txt);let out="";
+try{const d=await jget("https://translate.googleapis.com/translate_a/single?client=gtx&sl="+(src||"auto")+"&tl="+lang+"&dt=t&q="+encodeURIComponent(txt.slice(0,450)),7000);
+out=(d[0]||[]).map(x=>x[0]).join("")}catch(e){}
+if(!out||out===txt){try{const d=await jget("https://api.mymemory.translated.net/get?q="+encodeURIComponent(txt.slice(0,400))+"&langpair="+(src||"en")+"|"+lang,7000);
+const t=d.responseData&&d.responseData.translatedText;if(t&&!/MYMEMORY WARNING|QUERY LENGTH|INVALID|NO QUERY/i.test(t))out=t}catch(e){}}
+if(out&&out!==txt){trCache.set(txt,out);try{localStorage.setItem("msTr_"+lang,JSON.stringify(Object.fromEntries([...trCache].slice(-120))))}catch(e){}return out}
+return txt}
+const URG=/war|attack|strike|missile|killed|explosion|earthquake|flood|fire|crisis|invasion|bomb|dead|emergency|حرب|هجوم|قصف|صاروخ|صواريخ|انفجار|قتيل|قتل|أزمة|زلزال|فيضان|حريق|غارة|تصعيد|guerra|ataque|míssil|explosão|mortos|crise|terremoto|enchente|incêndio|misil|explosión|muertos|sismo|inundación/i;
 let headlines=[];
 async function gdelt(q){const u="https://api.gdeltproject.org/api/v2/doc/doc?query="+encodeURIComponent(q)+"&mode=artlist&maxrecords=30&timespan=2h&sort=datedesc&format=json";
 const d=await jget(u);return(d.articles||[]).map(a=>({title:a.title,url:a.url,src:a.domain,t:Date.parse(a.seendate.replace(/(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z/,"$1-$2-$3T$4:$5:$6Z"))}))
 .filter(a=>a.title&&Date.now()-a.t<=2*3600e3)}
-async function rssNews(feed,src){const d=await jget("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(feed));
-return(d.items||[]).map(i=>({title:i.title.replace(/ - [^-]+$/,""),url:i.link,src:src||(i.title.match(/ - ([^-]+)$/)||[])[1]||"News",t:Date.parse(i.pubDate.replace(" ","T")+"Z")}))
+async function rssNews(feed,src,fl){const d=await jget("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(feed));
+return(d.items||[]).map(i=>({title:i.title.replace(/ - [^-]+$/,""),url:i.link,src:src||(i.title.match(/ - ([^-]+)$/)||[])[1]||"News",lang:fl||lang,t:Date.parse(String(i.pubDate).replace(" ","T")+(String(i.pubDate).includes("Z")||/[+-]\d\d:?\d\d$/.test(i.pubDate)?"":"Z"))}))
 .filter(a=>a.title&&Date.now()-a.t<=2*3600e3&&a.t<=Date.now()+5*60e3)}
-const gnews=q=>"https://news.google.com/rss/search?q="+encodeURIComponent(q+" when:2h")+"&hl=en-US&gl=US&ceid=US:en";
-async function anyNews(q){const rs=await Promise.allSettled([gdelt(q+" sourcelang:english"),rssNews(gnews(q)),
-rssNews("https://feeds.bbci.co.uk/news/world/rss.xml","BBC"),rssNews("https://www.aljazeera.com/xml/rss/all.xml","Al Jazeera")]);
-const seen=new Set(),out=[];rs.forEach(r=>{if(r.status==="fulfilled")r.value.forEach(h=>{const k=h.title.toLowerCase().slice(0,60);if(!seen.has(k)){seen.add(k);out.push(h)}})});
+const GNLOC={ar:"hl=ar&gl=EG&ceid=EG:ar",pt:"hl=pt-BR&gl=BR&ceid=BR:pt-419",en:"hl=en-US&gl=US&ceid=US:en",es:"hl=es-419&gl=MX&ceid=MX:es-419"};
+const BBCLOC={ar:["https://feeds.bbci.co.uk/arabic/rss.xml","BBC عربي"],pt:["https://feeds.bbci.co.uk/portuguese/rss.xml","BBC Brasil"],en:["https://feeds.bbci.co.uk/news/world/rss.xml","BBC"],es:["https://feeds.bbci.co.uk/mundo/rss.xml","BBC Mundo"]};
+function qLocal(q){if(lang==="ar"){if(/artificial intelligence/i.test(q))return "الذكاء الاصطناعي OR ChatGPT OR OpenAI";
+if(/war OR attack/i.test(q))return "حرب OR هجوم OR قصف OR أزمة OR تصعيد"} 
+if(lang==="pt"&&/war OR attack/i.test(q))return "guerra OR ataque OR crise";
+if(lang==="es"&&/war OR attack/i.test(q))return "guerra OR ataque OR crisis";return q}
+const gnews=q=>"https://news.google.com/rss/search?q="+encodeURIComponent(qLocal(q)+" when:2h")+"&"+GNLOC[lang];
+const gtop=()=>"https://news.google.com/rss?"+GNLOC[lang];
+function localFeeds(q){const b=BBCLOC[lang];return[rssNews(gnews(q),null,lang),rssNews(b[0],b[1],lang),rssNews(gtop(),null,lang)]}
+async function anyNews(q){let rs=await Promise.allSettled(localFeeds(q));
+const seen=new Set(),out=[];const add=r=>{if(r.status==="fulfilled")r.value.forEach(h=>{const k=h.title.toLowerCase().slice(0,60);if(!seen.has(k)){seen.add(k);out.push(h)}})};
+rs.forEach(add);
+if(out.length<3&&lang!=="en"){const en=await Promise.allSettled([rssNews("https://news.google.com/rss/search?q="+encodeURIComponent(q+" when:2h")+"&hl=en-US&gl=US&ceid=US:en",null,"en"),
+rssNews("https://feeds.bbci.co.uk/news/world/rss.xml","BBC","en")]);en.forEach(add)}
 return out.sort((a,b)=>b.t-a.t)}
 async function loadNews(){try{let fastDone=false;const fast=h=>{if(!fastDone&&h&&h.length){fastDone=true;const u=h.filter(x=>URG.test(x.title));__setTicker((u.length?u:h).slice(0,8).map(x=>x.title).join("  •  "))}};
-[rssNews("https://feeds.bbci.co.uk/news/world/rss.xml","BBC"),rssNews("https://www.aljazeera.com/xml/rss/all.xml","Al Jazeera"),rssNews(gnews("(war OR attack OR crisis)"))].forEach(pr=>pr.then(fast).catch(()=>{}));
+localFeeds("(war OR attack OR crisis)").forEach(pr=>pr.then(fast).catch(()=>{}));
 headlines=await anyNews("(war OR attack OR crisis OR election OR economy OR climate)");
 const urg=headlines.filter(h=>URG.test(h.title));tensionVal=Math.min(100,urg.length*9+headlines.length);clocks();
 const tick=(urg.length?urg:headlines).slice(0,8);$("#liveBadge").style.display="flex";$("#liveBadge").innerHTML="<span style=\"width:10px;height:10px;border-radius:50%;background:#fff;display:inline-block\"></span>"+esc(T.live);
-if(tick.length)__setTicker(tick.map(h=>h.title).join("  •  "));const tickTxt=tick.length?(await Promise.all(tick.map(h=>translate(h.title)))).join("  •  "):T.noLive;
+if(tick.length)__setTicker(tick.map(h=>h.title).join("  •  "));const tickTxt=tick.length?(await Promise.all(tick.map(h=>translate(h.title,h.lang)))).join("  •  "):T.noLive;
 __setTicker(tickTxt);
-const items=await Promise.all(headlines.slice(0,15).map(async h=>`<div class="item"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(await translate(h.title))}</a><div class="meta">${esc(h.src)} · ${age(h.t)}</div></div>`));
-setP("news",`<input id="cq" placeholder="${T.searchPh}"><button class="btn" id="cb">${T.search}</button><div id="cres"></div>`+(items.join("")||`<p>${T.noNews}</p>`),"GDELT · Google News · BBC · Al Jazeera");
+const items=await Promise.all(headlines.slice(0,15).map(async h=>`<div class="item"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(await translate(h.title,h.lang))}</a><div class="meta">${esc(h.src)} · ${age(h.t)}</div></div>`));
+setP("news",`<input id="cq" placeholder="${T.searchPh}"><button class="btn" id="cb">${T.search}</button><div id="cres"></div>`+(items.join("")||`<p>${T.noNews}</p>`),"Google News · BBC");
 $("#cb").onclick=async()=>{const q=$("#cq").value.trim();if(!q)return;$("#cres").innerHTML="…";
-try{const r=await anyNews(q);$("#cres").innerHTML=r.length?r.slice(0,10).map(h=>`<div class="item"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.title)}</a><div class="meta">${esc(h.src)} · ${age(h.t)}</div></div>`).join(""):`<p>${T.noNews}</p>`}catch(e){$("#cres").innerHTML=`<p>${T.noNews}</p>`}};
-}catch(e){__setTicker(T.noLive);setP("news",`<p>${T.noNews}</p>`,"GDELT · Google News · BBC · Al Jazeera")}}
+try{const r=await anyNews(q);const cit=await Promise.all(r.slice(0,10).map(async h=>`<div class="item"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(await translate(h.title,h.lang))}</a><div class="meta">${esc(h.src)} · ${age(h.t)}</div></div>`));$("#cres").innerHTML=cit.length?cit.join(""):`<p>${T.noNews}</p>`}catch(e){$("#cres").innerHTML=`<p>${T.noNews}</p>`}};
+}catch(e){__setTicker(T.noLive);setP("news",`<p>${T.noNews}</p>`,"Google News · BBC")}}
 async function loadMarkets(){try{const[fx,cg]=await Promise.all([jget("https://api.frankfurter.dev/v1/latest?base=USD&symbols=BRL,EUR"),
 jget("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd,brl&include_24hr_change=true")]);
 const tile=(n,v)=>`<div class="tile">${n}<b>${v}</b></div>`;
@@ -270,16 +289,26 @@ rssNews(gnews("(artificial intelligence OR OpenAI OR ChatGPT)")).catch(()=>[])])
 const h=[...d.hits.filter(x=>x.title&&/\b(AI|GPT|LLM|OpenAI|Anthropic|Gemini|model)\b/i.test(x.title)&&Date.now()-x.created_at_i*1000<=2*3600e3)
 .map(x=>({title:x.title,url:x.url||"https://news.ycombinator.com/item?id="+x.objectID,src:"Hacker News",t:x.created_at_i*1000})),...gn]
 .sort((a,b)=>b.t-a.t).slice(0,12);
-const items=await Promise.all(h.map(async x=>`<div class="item"><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(await translate(x.title))}</a><div class="meta">${esc(x.src)} · ${age(x.t)}</div></div>`));
+const items=await Promise.all(h.map(async x=>`<div class="item"><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(await translate(x.title,x.lang))}</a><div class="meta">${esc(x.src)} · ${age(x.t)}</div></div>`));
 setP("ai",items.join("")||`<p>${T.noNews}</p>`,"Hacker News · Google News")}catch(e){setP("ai",`<p>${T.noNews}</p>`,"Hacker News · Google News")}}
-async function loadLocation(){setP("location",`<p>${T.detecting}</p>`,"ipapi.co · Google News · Open-Meteo");
-try{let d;try{d=await jget("https://ipapi.co/json/")}catch(e){const w=await jget("https://ipwho.is/");d={city:w.city,country_name:w.country,latitude:w.latitude,longitude:w.longitude}}
-let city=d.city||"";if(/santa terezinha|ciudad del este|puerto iguazu/i.test(city)||(Math.abs(d.latitude+25.52)<0.6&&Math.abs(d.longitude+54.58)<0.6))city="Foz do Iguaçu";
-const[news,w]=await Promise.all([anyNews(`"${city}" OR "${d.country_name}"`).catch(()=>[]),wx(d.latitude,d.longitude).catch(()=>null)]);
-const items=await Promise.all(news.slice(0,8).map(async h=>`<div class="item"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(await translate(h.title))}</a><div class="meta">${esc(h.src)} · ${age(h.t)}</div></div>`));
+async function loadLocation(){setP("location",`<p>${T.detecting}</p>`,"ipwho.is · freeipapi · ipapi.co · Google News · Open-Meteo");
+try{const svc=[["https://ipwho.is/",d=>d.success===false?null:{city:d.city,country:d.country,lat:+d.latitude,lon:+d.longitude}],
+["https://freeipapi.com/api/json",d=>({city:d.cityName,country:d.countryName,lat:+d.latitude,lon:+d.longitude})],
+["https://ipapi.co/json/",d=>({city:d.city,country:d.country_name,lat:+d.latitude,lon:+d.longitude})]];
+const rs=await Promise.allSettled(svc.map(async([u,f])=>f(await jget(u,6000))));
+const pts=rs.filter(r=>r.status==="fulfilled"&&r.value&&isFinite(r.value.lat)&&isFinite(r.value.lon)&&r.value.city).map(r=>r.value);
+if(!pts.length)throw new Error("geo");
+const med=a=>{const v=[...a].sort((x,y)=>x-y);return v[Math.floor(v.length/2)]};
+let lat=med(pts.map(p=>p.lat)),lon=med(pts.map(p=>p.lon));
+const near=[...pts].sort((a,b)=>((a.lat-lat)**2+(a.lon-lon)**2)-((b.lat-lat)**2+(b.lon-lon)**2))[0];
+let city=near.city,country=near.country||"";
+const tri=pts.some(p=>/santa terezinha|ciudad del este|puerto iguaz|foz do igua/i.test(p.city||""))||(lat>=-25.95&&lat<=-25.05&&lon>=-54.95&&lon<=-54.15);
+if(tri){city="Foz do Iguaçu";country="Brasil";lat=-25.52;lon=-54.58}
+const[news,w]=await Promise.all([anyNews(`"${city}"`).catch(()=>[]),wx(lat,lon).catch(()=>null)]);
+const items=await Promise.all(news.slice(0,8).map(async h=>`<div class="item"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(await translate(h.title,h.lang))}</a><div class="meta">${esc(h.src)} · ${age(h.t)}</div></div>`));
 setP("location",`<h2>${esc(city)}</h2><h3>${T.localNews}</h3>${items.join("")||`<p>${T.noNews}</p>`}
 <h3>${T.localWeather}</h3>${w?`<div class="tile"><b>${Math.round(w.current.temperature_2m)}°</b><span class="meta">${Math.round(w.daily.temperature_2m_min[0])}° / ${Math.round(w.daily.temperature_2m_max[0])}°</span></div>`:"—"}`,
-"ipapi.co · Google News · Open-Meteo")}catch(e){setP("location",`<p>${T.noNews}</p>`,"ipapi.co")}}
+"ipwho.is · freeipapi · ipapi.co · Google News · Open-Meteo")}catch(e){setP("location",`<p>${T.noNews}</p>`,"ipwho.is · freeipapi · ipapi.co")}}
 loadNews();loadMarkets();loadQuakes();loadWeather();loadAI();loadLocation();
 setInterval(()=>{loadNews();loadMarkets();loadQuakes()},10*60e3);
 /* Games with approved prizes */
