@@ -128,6 +128,23 @@ footer{grid-template-columns:auto 1fr auto!important}
 footer>a{white-space:nowrap;overflow:visible;text-overflow:clip;font-size:12px}
 footer .ficons a{width:36px;height:36px}
 canvas#globe{width:min(88vw,460px,calc(100dvh - 560px));height:min(88vw,460px,calc(100dvh - 560px))}
+
+/* Search overlay + ticker/footer/ad/continent fixes */
+#searchOverlay{display:none;width:min(calc(100% - 24px),536px);margin:6px auto 8px;padding:14px;border:1px solid var(--gold);border-radius:16px;background:#061c33;position:relative;z-index:6;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#searchOverlay.on{display:block}
+#searchOverlay .sRow{display:flex;gap:8px;align-items:stretch}
+#searchOverlay input{flex:1;min-width:0}
+#searchOverlay .btn{margin-top:0;flex:none}
+#searchOverlay .close{position:absolute;top:8px;inset-inline-end:8px}
+#searchOverlay h2{margin:0 34px 10px 0;color:var(--gold);font-size:18px}
+html[dir=rtl] #searchOverlay h2{margin:0 0 10px 34px}
+#sres{max-height:46dvh;overflow:auto}
+#tickerWrap{background:#041426!important;opacity:1}
+footer{background:#03101f!important;opacity:1}
+#ticker{padding-inline:14px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+#tickerInner{padding-inline-start:12px}
+#tickerInner span{padding:0 28px}
+.ad{width:min(calc(100% - 24px),536px)!important;margin:10px auto 22px!important;background:#041426}
 </style></head><body>
 <header><div class="titleRow"><span class="eye"><span id="views">–</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38b6e8" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><h1>MAGYA STATION</h1><span class="dot"></span></div>
 <div id="dateline"></div></header>
@@ -136,7 +153,7 @@ canvas#globe{width:min(88vw,460px,calc(100dvh - 560px));height:min(88vw,460px,ca
 <button id="gameBtn"></button>
 <div id="clocks"></div>
 <nav id="nav"></nav>
-<div id="searchRow"><button id="searchBtn" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg></button></div><div id="globeWrap"><canvas id="globe" width="1040" height="1040"></canvas></div>
+<div id="searchRow"><button id="searchBtn" aria-label="Search" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg></button></div><div id="searchOverlay" role="dialog" aria-modal="false"><button class="close" id="searchClose" aria-label="Close">✕</button><h2 id="searchTitle"></h2><div class="sRow"><input id="sq"><button class="btn" id="sb"></button></div><div id="sres"></div></div><div id="globeWrap"><canvas id="globe" width="1040" height="1040"></canvas></div>
 <main id="main"></main>
 <div class="ad" id="ad"></div>
 <div id="games"></div>
@@ -157,7 +174,7 @@ pt:{tag:"Seu portal para o mundo em um só lugar",news:"Notícias",markets:"Merc
 en:{tag:"Your gateway to the world in one place",news:"News",markets:"Markets",quakes:"Earthquakes",weather:"Weather",location:"Location",ai:"AI",live:"LIVE",noLive:"No urgent headlines in the last 2 hours",noNews:"No headlines in the last 2 hours yet",tension:"Tension index",low:"low",mid:"medium",high:"high",src:"Sources",updated:"Updated",searchPh:"Search a country…",search:"Search",detecting:"Detecting your city automatically…",localNews:"Your city news",localWeather:"Your city weather",games:"Games",ad:"Advertising space",min:"{n} min ago",now:"now",tensionWhy:"Computed only from urgent headlines in the last 2 hours.",sponsor:"Sponsored by Caminhos da Síria Restaurante, Foz do Iguaçu, Brasil"},
 es:{tag:"Tu puerta al mundo en un solo lugar",news:"Noticias",markets:"Mercados",quakes:"Sismos",weather:"Clima",location:"Ubicación",ai:"AI",live:"EN VIVO",noLive:"Sin titulares urgentes en las últimas 2 horas",noNews:"Sin titulares en las últimas 2 horas aún",tension:"Índice de tensión",low:"bajo",mid:"medio",high:"alto",src:"Fuentes",updated:"Actualizado",searchPh:"Buscar un país…",search:"Buscar",detecting:"Detectando tu ciudad automáticamente…",localNews:"Noticias de tu ciudad",localWeather:"Clima en tu ciudad",games:"Juegos",ad:"Espacio publicitario",min:"hace {n} min",now:"ahora",tensionWhy:"Calculado solo con titulares urgentes de las últimas 2 horas.",sponsor:"Patrocinado por Caminhos da Síria Restaurante, Foz do Iguaçu, Brasil"}}[lang];
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-$("#ad").textContent=T.ad+" · "+T.sponsor;$("#gameBtn").innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8b64c" stroke-width="1.8"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="16" cy="11" r="1" fill="#e8b64c"/><circle cx="18.5" cy="14" r="1" fill="#e8b64c"/></svg>'+T.games;try{let v=(+localStorage.getItem("msViews")||0)+1;localStorage.setItem("msViews",v);$("#views").textContent=v}catch(e){}const dl=()=>{$("#dateline").innerHTML="<span>"+esc(new Intl.DateTimeFormat(lang,{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date())+" ("+T.now+")")+"</span><span class=\"dot\"></span>"};dl();setTimeout(()=>{dl();setInterval(dl,60000)},60000-Date.now()%60000+50);$("#year").textContent=new Date().getFullYear();
+$("#searchTitle").textContent=T.search;$("#sq").placeholder=T.searchPh;$("#sb").textContent=T.search;const LOAD={ar:"جارٍ جلب العناوين العاجلة…",pt:"Buscando manchetes urgentes…",en:"Loading urgent headlines…",es:"Cargando titulares urgentes…"}[lang];window.__setTicker=txt=>{const b=$("#liveBadge");b.style.display="flex";b.innerHTML="<span style=\"width:10px;height:10px;border-radius:50%;background:#fff;display:inline-block\"></span>"+esc(T.live);$("#tickerInner").innerHTML="<span>"+esc(txt)+"</span><span>"+esc(txt)+"</span>"};__setTicker(LOAD+"  •  "+LOAD);$("#ad").textContent=T.ad+" · "+T.sponsor;$("#gameBtn").innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8b64c" stroke-width="1.8"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="16" cy="11" r="1" fill="#e8b64c"/><circle cx="18.5" cy="14" r="1" fill="#e8b64c"/></svg>'+T.games;try{let v=(+localStorage.getItem("msViews")||0)+1;localStorage.setItem("msViews",v);$("#views").textContent=v}catch(e){}const dl=()=>{$("#dateline").innerHTML="<span>"+esc(new Intl.DateTimeFormat(lang,{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date())+" ("+T.now+")")+"</span><span class=\"dot\"></span>"};dl();setTimeout(()=>{dl();setInterval(dl,60000)},60000-Date.now()%60000+50);$("#year").textContent=new Date().getFullYear();
 const CN={ar:["UTC","ساو باولو","دمشق","مكة","دبي"],pt:["UTC","São Paulo","Damasco","Meca","Dubai"],en:["UTC","São Paulo","Damascus","Mecca","Dubai"],es:["UTC","São Paulo","Damasco","La Meca","Dubái"]}[lang];
 const CITIES=CN.map((n,i)=>[n,["UTC","America/Sao_Paulo","Asia/Damascus","Asia/Riyadh","Asia/Dubai"][i]]);
 let tensionVal=0;
@@ -180,8 +197,8 @@ const proj=(lo,la)=>{const loR=(lo+rot)*Math.PI/180,laR=la*Math.PI/180,phi0=12*M
 const cosc=Math.sin(phi0)*Math.sin(laR)+Math.cos(phi0)*Math.cos(laR)*Math.cos(loR);
 return[cx+R*Math.cos(laR)*Math.sin(loR),cy-R*(Math.cos(phi0)*Math.sin(laR)-Math.sin(phi0)*Math.cos(laR)*Math.cos(loR)),cosc]};
 {const CONT=[[[-168,66],[-140,70],[-125,49],[-117,33],[-97,26],[-90,21],[-83,9],[-79,9],[-92,15],[-105,20],[-114,29],[-124,40],[-132,56],[-155,71]],[[-79,9],[-72,12],[-60,8],[-50,0],[-35,-8],[-41,-23],[-52,-33],[-58,-39],[-65,-45],[-69,-52],[-74,-50],[-73,-37],[-70,-18],[-75,-15],[-80,-4]],[[-17,15],[-10,31],[10,37],[32,31],[43,12],[51,12],[48,-5],[40,-15],[33,-26],[19,-35],[12,-18],[9,-1],[-8,4],[-17,15]],[[-9,43],[0,46],[-5,50],[5,53],[10,57],[18,56],[21,60],[30,70],[45,68],[60,69],[90,75],[130,72],[170,66],[178,65],[162,60],[142,50],[127,40],[122,31],[108,12],[100,6],[92,16],[88,22],[72,20],[61,25],[48,30],[36,36],[27,37],[19,42],[12,44],[3,43]],[ [113,-22],[114,-34],[118,-35],[129,-32],[137,-35],[145,-38],[150,-37],[153,-27],[146,-19],[142,-11],[136,-12],[132,-11],[126,-14],[122,-17],[113,-22]]];
-x.fillStyle="rgba(214,238,200,.75)";x.strokeStyle="rgba(240,250,255,.95)";x.lineWidth=1.4;
-CONT.forEach(poly=>{x.beginPath();let started=false;poly.forEach(([lo,la])=>{const[px,py,v]=proj(lo,la);if(v>0){started?x.lineTo(px,py):x.moveTo(px,py);started=true}});if(started){x.closePath();x.fill();x.stroke()}})}
+x.fillStyle="rgba(105,196,112,.92)";x.strokeStyle="rgba(4,64,44,.95)";x.lineWidth=3.2;
+CONT.forEach(poly=>{x.beginPath();let started=false;poly.forEach(([lo,la])=>{const[px,py,v]=proj(lo,la);if(v>0){started?x.lineTo(px,py):x.moveTo(px,py);started=true}});if(started){x.closePath();x.fill();x.stroke();x.strokeStyle="rgba(255,255,255,.95)";x.lineWidth=1.3;x.stroke();x.strokeStyle="rgba(4,64,44,.95)";x.lineWidth=3.2}})}
 /* night shading + gold terminator, no CDN */
 {const[slon,slat]=[sunLon,sunLat];const[px,py,v]=proj(slon+180,-slat);
 const ng=x.createRadialGradient(px,py,R*.1,px,py,R*1.15);ng.addColorStop(0,"rgba(60,45,5,.55)");ng.addColorStop(.75,"rgba(60,45,5,.28)");ng.addColorStop(1,"rgba(60,45,5,0)");
@@ -196,7 +213,12 @@ x.restore();x.beginPath();x.arc(cx,cy,R,0,7);x.strokeStyle="rgba(120,200,240,.55
 }catch(e){}requestAnimationFrame(globe)}globe();
 /* Panels */
 const PANELS=[["news",T.news],["markets",T.markets],["quakes",T.quakes],["weather",T.weather],["location",T.location],["ai",T.ai]];
-const NICON={"news": "<path d=\"M5 4h13v16H5zM18 8h2v10a2 2 0 0 1-2 2M8 8h7M8 12h7M8 16h5\"/>", "markets": "<path d=\"M4 19L9 12l4 3 6-8M15 7h4v4\"/>", "quakes": "<path d=\"M3 8c3-3 6 3 9 0s6 3 9 0M3 13c3-3 6 3 9 0s6 3 9 0M3 18c3-3 6 3 9 0s6 3 9 0\"/>", "weather": "<circle cx=\"9\" cy=\"9\" r=\"3.5\"/><path d=\"M9 2v2M2 9h2M4 4l1.5 1.5M14 4l-1.5 1.5M7 21h10a4 4 0 0 0 .5-7.95A5.5 5.5 0 0 0 7 15.5 3.5 3.5 0 0 0 7 21z\"/>", "location": "<path d=\"M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.6\"/>", "ai": "<path d=\"M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z\"/>"};$("#nav").innerHTML=PANELS.map(([k,n])=>`<button data-p="${k}"><svg viewBox="0 0 24 24">${NICON[k]}</svg>${n}</button>`).join("");$("#searchBtn").onclick=()=>{document.querySelector('[data-p="news"]').click();setTimeout(()=>{const q=$("#cq");if(q){q.focus();q.scrollIntoView({behavior:"smooth"})}},350)};
+const NICON={"news": "<path d=\"M5 4h13v16H5zM18 8h2v10a2 2 0 0 1-2 2M8 8h7M8 12h7M8 16h5\"/>", "markets": "<path d=\"M4 19L9 12l4 3 6-8M15 7h4v4\"/>", "quakes": "<path d=\"M3 8c3-3 6 3 9 0s6 3 9 0M3 13c3-3 6 3 9 0s6 3 9 0M3 18c3-3 6 3 9 0s6 3 9 0\"/>", "weather": "<circle cx=\"9\" cy=\"9\" r=\"3.5\"/><path d=\"M9 2v2M2 9h2M4 4l1.5 1.5M14 4l-1.5 1.5M7 21h10a4 4 0 0 0 .5-7.95A5.5 5.5 0 0 0 7 15.5 3.5 3.5 0 0 0 7 21z\"/>", "location": "<path d=\"M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.6\"/>", "ai": "<path d=\"M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z\"/>"};$("#nav").innerHTML=PANELS.map(([k,n])=>`<button data-p="${k}"><svg viewBox="0 0 24 24">${NICON[k]}</svg>${n}</button>`).join("");$("#searchBtn").onclick=()=>{const o=$("#searchOverlay"),open=!o.classList.contains("on");o.classList.toggle("on",open);$("#searchBtn").setAttribute("aria-expanded",open);if(open){o.scrollIntoView({behavior:"smooth",block:"nearest"});setTimeout(()=>$("#sq").focus(),80)}};
+$("#searchClose").onclick=()=>{$("#searchOverlay").classList.remove("on");$("#searchBtn").setAttribute("aria-expanded","false")};
+const doSearch=async()=>{const q=$("#sq").value.trim();if(!q)return;$("#sres").innerHTML="<p>…</p>";
+try{const r=await anyNews(q);const items=await Promise.all(r.slice(0,10).map(async h=>`<div class="item"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(await translate(h.title))}</a><div class="meta">${esc(h.src)} · ${age(h.t)}</div></div>`));
+$("#sres").innerHTML=items.join("")||`<p>${T.noNews}</p>`}catch(e){$("#sres").innerHTML=`<p>${T.noNews}</p>`}};
+$("#sb").onclick=doSearch;$("#sq").addEventListener("keydown",e=>{if(e.key==="Enter")doSearch()});
 $("#main").innerHTML=PANELS.map(([k,n])=>`<section class="panel" id="p-${k}"><h2>${n}</h2><div class="body">…</div><div class="src"></div></section>`).join("");
 document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{const on=b.classList.contains("on");
 document.querySelectorAll("#nav button,.panel").forEach(e=>e.classList.remove("on"));if(!on){b.classList.add("on");$("#p-"+b.dataset.p).classList.add("on");$("#p-"+b.dataset.p).scrollIntoView({behavior:"smooth"})}});
@@ -217,16 +239,18 @@ async function anyNews(q){const rs=await Promise.allSettled([gdelt(q+" sourcelan
 rssNews("https://feeds.bbci.co.uk/news/world/rss.xml","BBC"),rssNews("https://www.aljazeera.com/xml/rss/all.xml","Al Jazeera")]);
 const seen=new Set(),out=[];rs.forEach(r=>{if(r.status==="fulfilled")r.value.forEach(h=>{const k=h.title.toLowerCase().slice(0,60);if(!seen.has(k)){seen.add(k);out.push(h)}})});
 return out.sort((a,b)=>b.t-a.t)}
-async function loadNews(){try{headlines=await anyNews("(war OR attack OR crisis OR election OR economy OR climate)");
+async function loadNews(){try{let fastDone=false;const fast=h=>{if(!fastDone&&h&&h.length){fastDone=true;const u=h.filter(x=>URG.test(x.title));__setTicker((u.length?u:h).slice(0,8).map(x=>x.title).join("  •  "))}};
+[rssNews("https://feeds.bbci.co.uk/news/world/rss.xml","BBC"),rssNews("https://www.aljazeera.com/xml/rss/all.xml","Al Jazeera"),rssNews(gnews("(war OR attack OR crisis)"))].forEach(pr=>pr.then(fast).catch(()=>{}));
+headlines=await anyNews("(war OR attack OR crisis OR election OR economy OR climate)");
 const urg=headlines.filter(h=>URG.test(h.title));tensionVal=Math.min(100,urg.length*9+headlines.length);clocks();
 const tick=(urg.length?urg:headlines).slice(0,8);$("#liveBadge").style.display="flex";$("#liveBadge").innerHTML="<span style=\"width:10px;height:10px;border-radius:50%;background:#fff;display:inline-block\"></span>"+esc(T.live);
-const tickTxt=tick.length?(await Promise.all(tick.map(h=>translate(h.title)))).join("  •  "):T.noLive;
-$("#tickerInner").innerHTML="<span>"+esc(tickTxt)+"</span><span>"+esc(tickTxt)+"</span>";
+if(tick.length)__setTicker(tick.map(h=>h.title).join("  •  "));const tickTxt=tick.length?(await Promise.all(tick.map(h=>translate(h.title)))).join("  •  "):T.noLive;
+__setTicker(tickTxt);
 const items=await Promise.all(headlines.slice(0,15).map(async h=>`<div class="item"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(await translate(h.title))}</a><div class="meta">${esc(h.src)} · ${age(h.t)}</div></div>`));
 setP("news",`<input id="cq" placeholder="${T.searchPh}"><button class="btn" id="cb">${T.search}</button><div id="cres"></div>`+(items.join("")||`<p>${T.noNews}</p>`),"GDELT · Google News · BBC · Al Jazeera");
 $("#cb").onclick=async()=>{const q=$("#cq").value.trim();if(!q)return;$("#cres").innerHTML="…";
 try{const r=await anyNews(q);$("#cres").innerHTML=r.length?r.slice(0,10).map(h=>`<div class="item"><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.title)}</a><div class="meta">${esc(h.src)} · ${age(h.t)}</div></div>`).join(""):`<p>${T.noNews}</p>`}catch(e){$("#cres").innerHTML=`<p>${T.noNews}</p>`}};
-}catch(e){$("#liveBadge").style.display="flex";$("#liveBadge").textContent=T.live;$("#tickerInner").innerHTML="<span>"+esc(T.noLive)+"</span><span>"+esc(T.noLive)+"</span>";setP("news",`<p>${T.noNews}</p>`,"GDELT · Google News · BBC · Al Jazeera")}}
+}catch(e){__setTicker(T.noLive);setP("news",`<p>${T.noNews}</p>`,"GDELT · Google News · BBC · Al Jazeera")}}
 async function loadMarkets(){try{const[fx,cg]=await Promise.all([jget("https://api.frankfurter.dev/v1/latest?base=USD&symbols=BRL,EUR"),
 jget("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd,brl&include_24hr_change=true")]);
 const tile=(n,v)=>`<div class="tile">${n}<b>${v}</b></div>`;
