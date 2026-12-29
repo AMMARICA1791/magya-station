@@ -633,22 +633,23 @@ async function renderToday(){
    <p class="stamp" id="qStamp"></p><div id="qBox">${skel(3)}</div></section>
   ${proHTML()}`;
  bindGlobe();globeLoop();
- const [news,mkt,wx,q]=await Promise.allSettled([loadNews(cat),loadMarkets(),loadWeather(),loadQuakes()]);
- if(currentTab!=="today")return;
- if(news.status==="fulfilled"){
-  $("#newsBox").innerHTML=newsListHTML(news.value.items);
-  $("#newsStamp").innerHTML=stampHTML(news.value.at,news.value.ok);
-  const pool=cat==="home"||cat==="world"?news.value.items:(await loadNews("home").catch(()=>({items:[]}))).items;
-  const tv=tensionOf(pool.length?pool:news.value.items);
-  if(tv!=null){$("#tensionNum").textContent=tv;$("#tensionFill").style.width=tv+"%";
-   $("#tensionWord").textContent=tv>=60?t().high:tv>=35?t().mid:t().low;}
- }else{$("#newsBox").innerHTML=emptyBox("news")}
- if(mkt.status==="fulfilled"){$("#mktBox").innerHTML=marketsHTML(mkt.value);$("#mktStamp").innerHTML=stampHTML(mkt.value.at,mkt.value.ok)}
- else $("#mktBox").innerHTML=emptyBox("markets");
- if(wx.status==="fulfilled"){wxRows=wx.value.rows;$("#wxBox").innerHTML=weatherHTML(wx.value);$("#wxStamp").innerHTML=stampHTML(wx.value.at)}
- else $("#wxBox").innerHTML=emptyBox("weather");
- if(q.status==="fulfilled"){quakeRows=q.value.rows;$("#qBox").innerHTML=quakesHTML(q.value);$("#qStamp").innerHTML=stampHTML(q.value.at)}
- else $("#qBox").innerHTML=emptyBox("quakes");
+ const updNews=async()=>{try{const news=await loadNews(cat);if(currentTab!=="today"||!$("#newsBox"))return;
+   $("#newsBox").innerHTML=newsListHTML(news.items);$("#newsStamp").innerHTML=stampHTML(news.at,news.ok);
+   const pool=cat==="home"||cat==="world"?news.items:(await loadNews("home").catch(()=>({items:[]}))).items;
+   const tv=tensionOf(pool.length?pool:news.items);
+   if(tv!=null&&$("#tensionNum")){$("#tensionNum").textContent=tv;$("#tensionFill").style.width=tv+"%";
+    $("#tensionWord").textContent=tv>=60?t().high:tv>=35?t().mid:t().low;}
+  }catch(e){if($("#newsBox"))$("#newsBox").innerHTML=emptyBox("news")}bindRetries();};
+ const updMkt=async()=>{try{const mkt=await loadMarkets();if(!$("#mktBox"))return;
+   $("#mktBox").innerHTML=marketsHTML(mkt);$("#mktStamp").innerHTML=stampHTML(mkt.at,mkt.ok);}
+  catch(e){if($("#mktBox"))$("#mktBox").innerHTML=emptyBox("markets")}bindRetries();};
+ const updWx=async()=>{try{const wx=await loadWeather();wxRows=wx.rows;if(!$("#wxBox"))return;
+   $("#wxBox").innerHTML=weatherHTML(wx);$("#wxStamp").innerHTML=stampHTML(wx.at);}
+  catch(e){if($("#wxBox"))$("#wxBox").innerHTML=emptyBox("weather")}bindRetries();};
+ const updQ=async()=>{try{const q=await loadQuakes();quakeRows=q.rows;if(!$("#qBox"))return;
+   $("#qBox").innerHTML=quakesHTML(q);$("#qStamp").innerHTML=stampHTML(q.at);}
+  catch(e){if($("#qBox"))$("#qBox").innerHTML=emptyBox("quakes")}bindRetries();};
+ updNews();updMkt();updWx();updQ();
  const extra=$("#extraPanel");
  if(cat==="ai"){extra.innerHTML=`<section class="card"><h2>${esc(x().aiPanel)}</h2><p class="sub" style="margin:0">${esc(t().aiSub)}</p><p class="stamp" id="aiStamp"></p><div id="aiBox">${skel(4)}</div></section>`;
   try{const ai=await loadAI();if($("#aiBox")){$("#aiBox").innerHTML=newsListHTML(ai.items);$("#aiStamp").innerHTML=stampHTML(ai.at,ai.ok)}}
