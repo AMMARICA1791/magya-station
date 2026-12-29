@@ -336,7 +336,9 @@ let wxCache=null;
 async function loadWeather(){
  if(wxCache&&Date.now()-wxCache.at<10*60000)return wxCache;
  const lats=CITIES.map(c=>c[1]).join(","),lons=CITIES.map(c=>c[2]).join(",");
- const j=await fetchJSON(`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`,10000);
+ let j;try{j=await fetchJSON(`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`,10000);}
+ catch(e){await new Promise(r=>setTimeout(r,2500));
+  j=await fetchJSON(`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`,10000);}
  const arr=Array.isArray(j)?j:[j];
  const out={rows:arr.map((r,i)=>({name:CITY_NAMES[lang][i],lat:CITIES[i][1],lon:CITIES[i][2],
    temp:r.current?.temperature_2m,code:r.current?.weather_code,
@@ -740,7 +742,20 @@ function renderRest(){
   ${sponsorHTML()}${proHTML()}`;}
 
 /* ---------- place panel: deep news flow ---------- */
+const COUNTRIES={syria:["Syria",35.0,38.0],سوريا:["Syria",35.0,38.0],brazil:["Brazil",-10.8,-52.9],brasil:["Brazil",-10.8,-52.9],
+ البرازيل:["Brazil",-10.8,-52.9],lebanon:["Lebanon",33.85,35.86],لبنان:["Lebanon",33.85,35.86],
+ palestine:["Palestine",31.95,35.3],فلسطين:["Palestine",31.95,35.3],ukraine:["Ukraine",49.0,31.5],
+ russia:["Russia",60.0,90.0],turkey:["Turkey",39.0,35.2],türkiye:["Turkey",39.0,35.2],
+ argentina:["Argentina",-35.4,-65.2],paraguay:["Paraguay",-23.4,-58.4],egypt:["Egypt",26.8,30.8],
+ iran:["Iran",32.4,53.7],iraq:["Iraq",33.2,43.7],yemen:["Yemen",15.5,47.5],sudan:["Sudan",15.6,30.0],
+ china:["China",35.0,105.0],india:["India",21.1,78.0],usa:["United States",39.8,-98.6],
+ "united states":["United States",39.8,-98.6],france:["France",46.6,2.5],germany:["Germany",51.1,10.4]};
 async function openPlaceByName(name){
+ const known=COUNTRIES[name.trim().toLowerCase()];
+ if(known){placeState={name:known[0],lat:known[1],lon:known[2],range:"7d",items:[],sources:0,shown:25,at:0};
+  globeState.rot=known[2];
+  if(currentTab!=="map"){currentTab="map";buildShell();render();}
+  renderPlace();loadPlaceNews();return;}
  placeState={name,lat:null,lon:null,range:"7d",items:[],sources:0,shown:25,at:0};
  if(currentTab!=="map"){currentTab="map";buildShell();render();}
  renderPlace();
