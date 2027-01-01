@@ -115,7 +115,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const cacheGet=(k,ms)=>{try{const c=JSON.parse(localStorage.getItem(k)||"null");return c&&Date.now()-c.t<ms?c.v:null}catch(e){return null}};
 const cacheSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify({t:Date.now(),v}))}catch(e){}};
-const age=t=>{const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<2?T.now:T.min.replace("{n}",m)};
+const age=t=>{const m=Math.max(0,Math.round((Date.now()-t)/60000));if(m<2)return T.now;if(m<60)return T.min.replace("{n}",m);if(m<1440)return Math.round(m/60)+"h";return Math.round(m/1440)+"d"};
 const H2=2*3600e3;let MAXAGE=H2;
 async function jget(u,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||9000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
 /* counter: eye + number, visible to visitor (per-device count on this link) */
@@ -168,51 +168,52 @@ const DW={ar:"https://rss.dw.com/rdf/rss-ar-all",pt:"https://rss.dw.com/rdf/rss-
    Free rss2json rate-limits (429) under bursts, so calls are spaced and cached 10 min per feed. */
 let rssChain=Promise.resolve(),lastRssAt=0;
 const feedCache=new Map();
-function cleanItems(items,fl){
+function cleanItems(items,fl,maxAge){
  return items.map(it=>{
   let title=String(it.title||"").replace(/\s+-\s+[^-]{2,40}$/,"").trim();
   const src=it.src||((String(it.title||"").match(/-\s+([^-]{2,40})$/)||[])[1]||"").trim();
   return{title,url:it.url,src:src||"Google News",t:it.t,lang:fl};
- }).filter(h=>h.title&&h.url&&isFinite(h.t)&&Date.now()-h.t<=MAXAGE&&Date.now()-h.t>=-600e3&&!TR_BAD.test(h.title));
+ }).filter(h=>h.title&&h.url&&isFinite(h.t)&&Date.now()-h.t<=(maxAge||MAXAGE)&&Date.now()-h.t>=-600e3&&!TR_BAD.test(h.title));
 }
 async function tget(u,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||9000);
  try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.text()}finally{clearTimeout(t)}}
-function parseXmlFeed(txt,fl){
+function parseXmlFeed(txt,fl,maxAge){
  const doc=new DOMParser().parseFromString(txt,"text/xml");
  return cleanItems([...doc.querySelectorAll("item")].map(it=>({
   title:(it.querySelector("title")||{}).textContent||"",
   url:(it.querySelector("link")||{}).textContent||"",
   src:(it.querySelector("source")||{}).textContent||"",
-  t:Date.parse((it.querySelector("pubDate")||{}).textContent||"")})),fl);
+  t:Date.parse((it.querySelector("pubDate")||{}).textContent||"")})),fl,maxAge);
 }
-async function rssOnce(feed,fl){
+async function rssOnce(feed,fl,maxAge){
  const attempts=[
   (async()=>{const d=await jget("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(feed),9000);
    if(d.status!=="ok")throw new Error("rss");
-   const hs=cleanItems((d.items||[]).map(it=>({title:it.title,url:it.link,src:(it.author&&it.author.length<40)?it.author:"",t:Date.parse(it.pubDate)})),fl);
+   const hs=cleanItems((d.items||[]).map(it=>({title:it.title,url:it.link,src:(it.author&&it.author.length<40)?it.author:"",t:Date.parse(it.pubDate)})),fl,maxAge);
    if(!hs.length)throw new Error("empty");return hs})(),
-  (async()=>{const hs=parseXmlFeed(await tget("https://api.allorigins.win/raw?url="+encodeURIComponent(feed),8000),fl);
+  (async()=>{const hs=parseXmlFeed(await tget("https://api.allorigins.win/raw?url="+encodeURIComponent(feed),7000),fl,maxAge);
    if(!hs.length)throw new Error("empty");return hs})(),
-  (async()=>{const hs=parseXmlFeed(await tget("https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(feed),8000),fl);
+  (async()=>{const hs=parseXmlFeed(await tget("https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(feed),7000),fl,maxAge);
    if(!hs.length)throw new Error("empty");return hs})(),
   (async()=>{const d=await jget("https://feed2json.org/convert?url="+encodeURIComponent(feed),8000);
-   const hs=cleanItems((d.items||[]).map(it=>({title:it.title,url:it.url||it.external_url,src:"",t:Date.parse(it.date_published||"")})),fl);
+   const hs=cleanItems((d.items||[]).map(it=>({title:it.title,url:it.url||it.external_url,src:"",t:Date.parse(it.date_published||"")})),fl,maxAge);
    if(!hs.length)throw new Error("empty");return hs})()
  ];
  try{return await Promise.any(attempts)}catch(e){return[]}
 }
-function rss(feed,fl){
- const key=feed+"|"+fl+"|"+MAXAGE,hit=feedCache.get(key);
+function rss(feed,fl,maxAge){
+ const key=feed+"|"+fl+"|"+(maxAge||MAXAGE),hit=feedCache.get(key);
  if(hit&&Date.now()-hit.at<8*60e3)return Promise.resolve(hit.hs);
- return rssOnce(feed,fl).then(hs=>{if(hs.length)feedCache.set(key,{at:Date.now(),hs});return hs});
+ const work=rssOnce(feed,fl,maxAge).then(hs=>{if(hs.length)feedCache.set(key,{at:Date.now(),hs});return hs});
+ return Promise.race([work,new Promise(r=>setTimeout(()=>r([]),5500))]);
 }
-async function gdelt(q){
+async function gdelt(q,maxAge){
  const u="https://api.gdeltproject.org/api/v2/doc/doc?query="+encodeURIComponent(q)+
   "&mode=ArtList&maxrecords=25&format=json&timespan=2h&sort=DateDesc";
  const d=await jget(u,16000),lm={English:"en",Arabic:"ar",Portuguese:"pt",Spanish:"es"};
  return cleanItems((d.articles||[]).map(a=>({title:a.title,url:a.url,src:a.domain||"GDELT",
   t:Date.parse(String(a.seendate||"").replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/,"$1-$2-$3T$4:$5:$6Z"))})),
-  lm[(d.articles&&d.articles[0]&&d.articles[0].language)||""]||"en");
+  lm[(d.articles&&d.articles[0]&&d.articles[0].language)||""]||"en",maxAge);
 }
 const gq=(q,h)=>"https://news.google.com/rss/search?q="+encodeURIComponent(q+" when:"+(h||2)+"h")+"&"+GNLOC[lang];
 const gtop="https://news.google.com/rss?"+GNLOC[lang];
@@ -222,14 +223,12 @@ function merge(lists){
  return out.sort((a,b)=>b.t-a.t);
 }
 async function fetchNews(queries,extraFeeds,hours){
- const prev=MAXAGE;if(hours)MAXAGE=hours*3600e3;
- try{
-  const jobs=[...queries.map(q=>[gq(q,hours||2),lang]),...(extraFeeds||[])];
-  const settled=await Promise.allSettled(jobs.map(([f,l])=>rss(f,l)));
-  let hs=merge(settled.filter(r=>r.status==="fulfilled").map(r=>r.value));
-  if(!hs.length&&queries.length){try{hs=await gdelt(queries[0])}catch(e){}}
-  return hs;
- }finally{MAXAGE=prev}
+ const maxAge=hours?hours*3600e3:MAXAGE;
+ const jobs=[...queries.map(q=>[gq(q,hours||2),lang]),...(extraFeeds||[])];
+ const settled=await Promise.allSettled(jobs.map(([f,l])=>rss(f,l,maxAge)));
+ let hs=merge(settled.filter(r=>r.status==="fulfilled").map(r=>r.value));
+ if(!hs.length&&queries.length){try{hs=await Promise.race([gdelt(queries[0],maxAge),new Promise(r=>setTimeout(()=>r([]),6000))])}catch(e){}}
+ return hs;
 }
 const URG=/عاجل|قصف|انفجار|هجوم|قتلى|حرب|زلزال|إعصار|فيضان|breaking|attack|explosion|killed|war|earthquake|hurricane|flood|ataque|explosão|mortos|guerra|terremoto|inundação|ataque|explosión|muertos|terremoto/i;
 const SEV=[[/حرب|war|guerra|قصف|bombard|missile|صاروخ/i,5],[/انفجار|explosion|explosão|explosión|هجوم|attack|ataque/i,4],[/قتلى|killed|mortos|muertos|زلزال|earthquake|terremoto|إعصار|hurricane/i,3],[/عاجل|breaking|urgente|أزمة|crisis|crise/i,2]];
@@ -383,57 +382,90 @@ async function loadAI(){
  if(openPanel==="ai")openSheet("AI",aiHtml,"Hacker News · Google News · TechCrunch");
 }
 /* ---------- location: auto city, no permission, triangle -> Foz ----------
-   Hard rule: "detecting" never stays >5s. City (detected or fallback) renders
-   immediately; news/weather fill in afterwards under their own deadlines. */
-const TZ_FALLBACK={"Asia/Damascus":["Damascus","Syria",33.51,36.29],"Asia/Riyadh":["Mecca","Saudi Arabia",21.42,39.82],
- "Asia/Dubai":["Dubai","UAE",25.2,55.27],"Asia/Beirut":["Beirut","Lebanon",33.89,35.5],
- "America/Asuncion":["Asunción","Paraguay",-25.26,-57.58],"America/Argentina/Buenos_Aires":["Buenos Aires","Argentina",-34.6,-58.38],
- "Europe/London":["London","UK",51.5,-0.13],"Europe/Paris":["Paris","France",48.85,2.35],
- "Europe/Madrid":["Madrid","Spain",40.42,-3.7],"Europe/Lisbon":["Lisbon","Portugal",38.72,-9.14]};
+   First paint is SYNCHRONOUS: last detected city or timezone fallback
+   (America/Sao_Paulo -> Foz do Iguaçu, never the timezone city) + cached
+   news/weather or short placeholders. Detection, news and weather then
+   update the open panel independently as each arrives; nothing gates
+   first paint, and news never waits for weather or translation. */
+const TZ_FALLBACK={"Asia/Damascus":["Damascus","Syria","",33.51,36.29],"Asia/Riyadh":["Mecca","Saudi Arabia","",21.42,39.82],
+ "Asia/Dubai":["Dubai","UAE","",25.2,55.27],"Asia/Beirut":["Beirut","Lebanon","",33.89,35.5],
+ "America/Asuncion":["Asunción","Paraguay","",-25.26,-57.58],"America/Argentina/Buenos_Aires":["Buenos Aires","Argentina","",-34.6,-58.38],
+ "Europe/London":["London","UK","",51.5,-0.13],"Europe/Paris":["Paris","France","",48.85,2.35],
+ "Europe/Madrid":["Madrid","Spain","",40.42,-3.7],"Europe/Lisbon":["Lisbon","Portugal","",38.72,-9.14]};
 function locFallback(){
  let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}
  const f=TZ_FALLBACK[tz];
- if(f)return{city:f[0],country:f[1],lat:f[2],lon:f[3]};
- /* America/Sao_Paulo and everything else: Foz do Iguaçu (never name the timezone city) */
- return{city:"Foz do Iguaçu",country:"Brasil",lat:-25.55,lon:-54.59};
+ if(f)return{city:f[0],country:f[1],region:f[2],lat:f[3],lon:f[4]};
+ return{city:"Foz do Iguaçu",country:"Brasil",region:"Paraná",lat:-25.55,lon:-54.59};
 }
 const withDeadline=(p,ms,fallback)=>Promise.race([Promise.resolve(p).catch(()=>fallback),
  new Promise(r=>setTimeout(()=>r(fallback),ms))]);
 let locGen=0;
+const LOC_SRC="GeoJS · ipwho.is · freeipapi · ipapi.co · Google News · Open-Meteo";
+function locNorm(loc){
+ let{city,country,region,lat,lon}=loc;country=country||"";region=region||"";
+ const tri=/santa terezinha|ciudad del este|puerto iguaz|foz do igua/i.test(city)||(lat>=-25.95&&lat<=-25.05&&lon>=-54.95&&lon<=-54.15);
+ if(tri)return{city:"Foz do Iguaçu",country:"Brasil",region:"Paraná",lat:-25.55,lon:-54.59};
+ return{city,country,region,lat,lon};
+}
+function locQueries(loc){
+ const q=[loc.city];
+ if(loc.region&&loc.region!==loc.city)q.push(loc.city+" "+loc.region,loc.region);
+ if(loc.country)q.push(loc.city+" "+loc.country);
+ if(loc.city==="Foz do Iguaçu")q.push("Foz do Iguaçu","oeste do Paraná");
+ return[...new Set(q)];
+}
+const rawItems=hs=>hs.map(h=>'<div class="item"><a href="'+esc(h.url)+'" target="_blank" rel="noopener">'+esc(h.title)+'</a><div class="meta">'+esc(h.src)+" · "+age(h.t)+"</div></div>").join("");
 async function loadLocation(){
- const gen=++locGen;
- const cachedLoc=cacheGet("msLoc_"+lang,24*3600e3);
- openSheet(T.location,cachedLoc||"<p>"+esc(T.detecting)+"</p>","ipwho.is · freeipapi · ipapi.co · Google News · Open-Meteo");
- const svc=[["https://get.geojs.io/v1/ip/geo.json",d=>({city:d.city,country:d.country,lat:+d.latitude,lon:+d.longitude})],
-  ["https://ipwho.is/",d=>d.success===false?null:{city:d.city,country:d.country,lat:+d.latitude,lon:+d.longitude}],
-  ["https://freeipapi.com/api/json",d=>({city:d.cityName,country:d.countryName,lat:+d.latitude,lon:+d.longitude})],
-  ["https://ipapi.co/json/",d=>({city:d.city,country:d.country_name,lat:+d.latitude,lon:+d.longitude})]];
+ const gen=++locGen,alive=()=>openPanel==="location"&&gen===locGen;
+ let stored=null;try{stored=JSON.parse(localStorage.getItem("msLocCity")||"null")}catch(e){}
+ let loc=locNorm(stored&&stored.city?stored:locFallback());
+ const cached=cacheGet("msLocData_"+lang,24*3600e3);
+ let newsHtml=cached&&cached.city===loc.city?cached.newsHtml:"<p>…</p>";
+ let wxHtml=cached&&cached.city===loc.city?cached.wxHtml:"";
+ const render=()=>{if(!alive())return;
+  const head="<h3 style='margin:2px 0 6px'>"+esc(T.yourCity)+": "+esc(loc.city)+(loc.country?" · "+esc(loc.country):"")+"</h3>";
+  openSheet(T.location,head+newsHtml+wxHtml,LOC_SRC)};
+ render(); /* instant: fallback/stored city + cache or placeholders, zero waiting */
+ const fill=async()=>{
+  const forCity=loc.city;
+  const wxP=withDeadline(wx(loc.lat,loc.lon),5000,null);
+  const showNews=async news=>{
+   if(!alive()||loc.city!==forCity||!news.length)return;
+   newsHtml=rawItems(news);render(); /* headlines now, translation after */
+   const tr=await withDeadline(itemsHtml(news),4000,null);
+   if(tr&&alive()&&loc.city===forCity){newsHtml=tr;render()}
+   cacheSet("msLocData_"+lang,{city:forCity,newsHtml,wxHtml});
+  };
+  (async()=>{
+   let n=(await fetchNews(locQueries(loc),[],72)).slice(0,8);
+   await showNews(n); /* whatever exists shows at once; widening never delays it */
+   if(n.length<3){
+    const wide=await fetchNews([...locQueries(loc),loc.country].filter(Boolean),[],168);
+    const all=merge([n,wide]).slice(0,8);
+    if(all.length>n.length)await showNews(all);
+    else if(!all.length&&alive()&&loc.city===forCity&&(!cached||cached.city!==forCity)){newsHtml="<p>"+esc(T.noNews)+"</p>";render()}
+   }
+  })().catch(()=>{});
+  wxP.then(d=>{
+   if(!alive()||loc.city!==forCity||!d||!d.current)return;
+   wxHtml='<div class="tile" style="margin-top:10px">'+esc(loc.city)+"<b>"+Math.round(d.current.temperature_2m)+"°</b>"+esc(wxCond(d.current.weather_code))+" · "+Math.round(d.daily.temperature_2m_min[0])+"° / "+Math.round(d.daily.temperature_2m_max[0])+"°</div>";
+   render();cacheSet("msLocData_"+lang,{city:forCity,newsHtml,wxHtml});
+  }).catch(()=>{});
+ };
+ fill(); /* news/weather for the shown city start immediately, in parallel */
+ const svc=[["https://get.geojs.io/v1/ip/geo.json",d=>({city:d.city,country:d.country,region:d.region,lat:+d.latitude,lon:+d.longitude})],
+  ["https://ipwho.is/",d=>d.success===false?null:{city:d.city,country:d.country,region:d.region,lat:+d.latitude,lon:+d.longitude}],
+  ["https://freeipapi.com/api/json",d=>({city:d.cityName,country:d.countryName,region:d.regionName,lat:+d.latitude,lon:+d.longitude})],
+  ["https://ipapi.co/json/",d=>({city:d.city,country:d.country_name,region:d.region,lat:+d.latitude,lon:+d.longitude})]];
  const detected=Promise.any(svc.map(async([u,f])=>{const v=f(await jget(u,3000));
    if(!v||!v.city||!isFinite(v.lat)||!isFinite(v.lon))throw new Error("geo");return v})).catch(()=>null);
- /* 5s hard deadline: detected city or guaranteed fallback, never stuck */
- let loc=await withDeadline(detected,5000,null)||locFallback();
- let{city,country,lat,lon}=loc;country=country||"";
- const tri=/santa terezinha|ciudad del este|puerto iguaz|foz do igua/i.test(city)||(lat>=-25.95&&lat<=-25.05&&lon>=-54.95&&lon<=-54.15);
- if(tri){city="Foz do Iguaçu";lat=-25.55;lon=-54.59;country="Brasil"}
- if(openPanel!=="location"||gen!==locGen)return;
- const head="<h3 style='margin:2px 0 6px'>"+esc(T.yourCity)+": "+esc(city)+(country?" · "+esc(country):"")+"</h3>";
- /* render city NOW; news/weather arrive after, each with its own deadline */
- openSheet(T.location,head+"<p>…</p>","ipwho.is · freeipapi · ipapi.co · Google News · Open-Meteo");
- const queries=city==="Foz do Iguaçu"?["Foz do Iguaçu","Foz do Iguaçu Paraná",city+" "+country]:[city,city+" "+country];
- const newsP=(async()=>{let n=await withDeadline(fetchNews(queries,[],24),7000,[]);
-   if(n.length<3){const m=await withDeadline(fetchNews(queries,[],72),5000,[]);n=merge([n,m])}
-   return n.slice(0,8)})();
- const wxP=withDeadline(wx(lat,lon),5000,null);
- const[news,wxD]=await Promise.all([newsP,wxP]);
- let wxHtml="";
- if(wxD&&wxD.current){wxHtml='<div class="tile" style="margin-top:10px">'+esc(city)+"<b>"+Math.round(wxD.current.temperature_2m)+"°</b>"+esc(wxCond(wxD.current.weather_code))+" · "+Math.round(wxD.daily.temperature_2m_min[0])+"° / "+Math.round(wxD.daily.temperature_2m_max[0])+"°</div>"}
- const newsHtml=news.length?await withDeadline(itemsHtml(news),6000,
-   news.map(h=>'<div class="item"><a href="'+esc(h.url)+'" target="_blank" rel="noopener">'+esc(h.title)+'</a><div class="meta">'+esc(h.src)+" · "+age(h.t)+"</div></div>").join(""))
-  :"<p>"+esc(T.noNews)+"</p>";
- if(openPanel!=="location"||gen!==locGen)return;
- const locHtml=head+newsHtml+wxHtml;
- if(news.length||wxHtml)cacheSet("msLoc_"+lang,locHtml);
- openSheet(T.location,locHtml,"ipwho.is · freeipapi · ipapi.co · Google News · Open-Meteo");
+ const real=await withDeadline(detected,6000,null);
+ if(!real||!alive())return;
+ const norm=locNorm(real);
+ try{localStorage.setItem("msLocCity",JSON.stringify(norm))}catch(e){}
+ if(norm.city!==loc.city){loc=norm;newsHtml="<p>…</p>";wxHtml="";render();fill()}
+ else loc=norm; /* same city: no re-render, no scroll reset */
 }
 /* ---------- country / city search ---------- */
 const ALIAS={syria:["Syria","سوريا","Síria"],سوريا:["Syria","سوريا","Síria"],síria:["Syria","سوريا","Síria"],siria:["Syria","سوريا","Síria"]};
