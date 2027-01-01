@@ -106,10 +106,10 @@ const L=(navigator.language||"en").slice(0,2).toLowerCase();
 const lang=["ar","pt","es"].includes(L)?L:"en";
 document.documentElement.lang=lang;if(lang==="ar")document.documentElement.dir="rtl";
 const T={
-ar:{news:"الأخبار",markets:"الأسواق",quakes:"الزلازل",weather:"الطقس",location:"الموقع",ai:"AI",live:"Live",noLive:"لا عناوين عاجلة مؤكدة في آخر ساعتين",loading:"جارٍ جلب العناوين العاجلة…",tension:"مؤشر التوتر",low:"توتر منخفض",mid:"توتر متوسط",high:"توتر مرتفع",now:"الآن",min:"قبل {n} دقيقة",src:"المصادر",updated:"حُدّث",noNews:"لا عناوين موثقة في آخر ساعتين لهذا المكان.",detecting:"جارٍ تحديد مدينتك تلقائياً…",search:"بحث",searchPh:"ابحث عن بلد أو مدينة…",all:"الكل",syria:"سوريا",brazil:"البرازيل",sport:"رياضة",tech:"تقنية",economy:"اقتصاد",alerts:"تنبيهات",tensionWhy:"كيف حُسب؟ من عناوين المحطة نفسها في آخر ساعتين: كلمات الشدة وحداثة الخبر وتكراره عبر المصادر. لا زلازل ولا أسواق ولا طقس. تقدير داخلي للمحطة، ليس رقماً رسمياً.",clocks:["UTC","ساو باولو","دمشق","مكة","دبي"],refreshing:"جارٍ التحديث…",stale:"قيم محفوظة بتاريخها",yourCity:"مدينتك",close:"إغلاق"},
-pt:{news:"Notícias",markets:"Mercados",quakes:"Terremotos",weather:"Tempo",location:"Localização",ai:"AI",live:"Live",noLive:"Sem manchetes urgentes confirmadas nas últimas 2 horas",loading:"Buscando manchetes urgentes…",tension:"Índice de tensão",low:"Tensão baixa",mid:"Tensão média",high:"Tensão alta",now:"agora",min:"há {n} min",src:"Fontes",updated:"Atualizado",noNews:"Sem manchetes confirmadas nas últimas 2 horas para este lugar.",detecting:"Detectando sua cidade automaticamente…",search:"Buscar",searchPh:"Busque um país ou cidade…",all:"Tudo",syria:"Síria",brazil:"Brasil",sport:"Esporte",tech:"Tecnologia",economy:"Economia",alerts:"Alertas",tensionWhy:"Como é calculado? Das próprias manchetes da estação nas últimas 2 horas: palavras de gravidade, recência e repetição entre fontes. Sem terremotos, mercados ou tempo. Estimativa interna, não é número oficial.",clocks:["UTC","São Paulo","Damasco","Meca","Dubai"],refreshing:"Atualizando…",stale:"Valores salvos com data",yourCity:"Sua cidade",close:"Fechar"},
-en:{news:"News",markets:"Markets",quakes:"Earthquakes",weather:"Weather",location:"Location",ai:"AI",live:"Live",noLive:"No confirmed urgent headlines in the last 2 hours",loading:"Loading urgent headlines…",tension:"Tension index",low:"Low tension",mid:"Medium tension",high:"High tension",now:"now",min:"{n} min ago",src:"Sources",updated:"Updated",noNews:"No verified headlines in the last 2 hours for this place.",detecting:"Detecting your city automatically…",search:"Search",searchPh:"Search a country or city…",all:"All",syria:"Syria",brazil:"Brazil",sport:"Sport",tech:"Tech",economy:"Economy",alerts:"Alerts",tensionWhy:"How is it calculated? From the station's own headlines in the last 2 hours: severity words, recency and corroboration across sources. No earthquakes, markets or weather. An internal estimate, not an official figure.",clocks:["UTC","São Paulo","Damascus","Mecca","Dubai"],refreshing:"Refreshing…",stale:"Saved values with their date",yourCity:"Your city",close:"Close"},
-es:{news:"Noticias",markets:"Mercados",quakes:"Sismos",weather:"Clima",location:"Ubicación",ai:"AI",live:"Live",noLive:"Sin titulares urgentes confirmados en las últimas 2 horas",loading:"Cargando titulares urgentes…",tension:"Índice de tensión",low:"Tensión baja",mid:"Tensión media",high:"Tensión alta",now:"ahora",min:"hace {n} min",src:"Fuentes",updated:"Actualizado",noNews:"Sin titulares verificados en las últimas 2 horas para este lugar.",detecting:"Detectando tu ciudad automáticamente…",search:"Buscar",searchPh:"Busca un país o ciudad…",all:"Todo",syria:"Siria",brazil:"Brasil",sport:"Deporte",tech:"Tecnología",economy:"Economía",alerts:"Alertas",tensionWhy:"¿Cómo se calcula? De los propios titulares de la estación en las últimas 2 horas: palabras de gravedad, recencia y corroboración entre fuentes. Sin sismos, mercados ni clima. Estimación interna, no es cifra oficial.",clocks:["UTC","São Paulo","Damasco","La Meca","Dubái"],refreshing:"Actualizando…",stale:"Valores guardados con su fecha",yourCity:"Tu ciudad",close:"Cerrar"}
+ar:{news:"الأخبار",markets:"الأسواق",quakes:"الزلازل",weather:"الطقس",location:"الموقع",ai:"AI",live:"Live",noLive:"لا عناوين عاجلة مؤكدة في آخر ساعتين",loading:"جارٍ جلب العناوين العاجلة…",tension:"مؤشر التوتر",low:"توتر منخفض",mid:"توتر متوسط",high:"توتر مرتفع",now:"الآن",min:"قبل {n} دقيقة",src:"المصادر",updated:"حُدّث",noNews:"لا عناوين موثقة في آخر ساعتين لهذا المكان.",detecting:"جارٍ تحديد مدينتك تلقائياً…",search:"بحث",searchPh:"ابحث عن بلد أو مدينة…",all:"الكل",syria:"سوريا",brazil:"البرازيل",sport:"رياضة",tech:"تقنية",economy:"اقتصاد",alerts:"تنبيهات",tensionWhy:"كيف حُسب؟ من عناوين المحطة نفسها في آخر ساعتين: كلمات الشدة وحداثة الخبر وتكراره عبر المصادر. لا زلازل ولا أسواق ولا طقس. تقدير داخلي للمحطة، ليس رقماً رسمياً.",clocks:["UTC","ساو باولو","دمشق","مكة","دبي"],refreshing:"جارٍ التحديث…",stale:"قيم محفوظة بتاريخها",yourCity:"مدينتك",close:"إغلاق",regionNews:"أخبار {r} / {c}",locLoading:"جارٍ جلب أخبار منطقتك…"},
+pt:{news:"Notícias",markets:"Mercados",quakes:"Terremotos",weather:"Tempo",location:"Localização",ai:"AI",live:"Live",noLive:"Sem manchetes urgentes confirmadas nas últimas 2 horas",loading:"Buscando manchetes urgentes…",tension:"Índice de tensão",low:"Tensão baixa",mid:"Tensão média",high:"Tensão alta",now:"agora",min:"há {n} min",src:"Fontes",updated:"Atualizado",noNews:"Sem manchetes confirmadas nas últimas 2 horas para este lugar.",detecting:"Detectando sua cidade automaticamente…",search:"Buscar",searchPh:"Busque um país ou cidade…",all:"Tudo",syria:"Síria",brazil:"Brasil",sport:"Esporte",tech:"Tecnologia",economy:"Economia",alerts:"Alertas",tensionWhy:"Como é calculado? Das próprias manchetes da estação nas últimas 2 horas: palavras de gravidade, recência e repetição entre fontes. Sem terremotos, mercados ou tempo. Estimativa interna, não é número oficial.",clocks:["UTC","São Paulo","Damasco","Meca","Dubai"],refreshing:"Atualizando…",stale:"Valores salvos com data",yourCity:"Sua cidade",close:"Fechar",regionNews:"Notícias de {r} / {c}",locLoading:"Buscando notícias da sua região…"},
+en:{news:"News",markets:"Markets",quakes:"Earthquakes",weather:"Weather",location:"Location",ai:"AI",live:"Live",noLive:"No confirmed urgent headlines in the last 2 hours",loading:"Loading urgent headlines…",tension:"Tension index",low:"Low tension",mid:"Medium tension",high:"High tension",now:"now",min:"{n} min ago",src:"Sources",updated:"Updated",noNews:"No verified headlines in the last 2 hours for this place.",detecting:"Detecting your city automatically…",search:"Search",searchPh:"Search a country or city…",all:"All",syria:"Syria",brazil:"Brazil",sport:"Sport",tech:"Tech",economy:"Economy",alerts:"Alerts",tensionWhy:"How is it calculated? From the station's own headlines in the last 2 hours: severity words, recency and corroboration across sources. No earthquakes, markets or weather. An internal estimate, not an official figure.",clocks:["UTC","São Paulo","Damascus","Mecca","Dubai"],refreshing:"Refreshing…",stale:"Saved values with their date",yourCity:"Your city",close:"Close",regionNews:"{r} / {c} news",locLoading:"Fetching news for your region…"},
+es:{news:"Noticias",markets:"Mercados",quakes:"Sismos",weather:"Clima",location:"Ubicación",ai:"AI",live:"Live",noLive:"Sin titulares urgentes confirmados en las últimas 2 horas",loading:"Cargando titulares urgentes…",tension:"Índice de tensión",low:"Tensión baja",mid:"Tensión media",high:"Tensión alta",now:"ahora",min:"hace {n} min",src:"Fuentes",updated:"Actualizado",noNews:"Sin titulares verificados en las últimas 2 horas para este lugar.",detecting:"Detectando tu ciudad automáticamente…",search:"Buscar",searchPh:"Busca un país o ciudad…",all:"Todo",syria:"Siria",brazil:"Brasil",sport:"Deporte",tech:"Tecnología",economy:"Economía",alerts:"Alertas",tensionWhy:"¿Cómo se calcula? De los propios titulares de la estación en las últimas 2 horas: palabras de gravedad, recencia y corroboración entre fuentes. Sin sismos, mercados ni clima. Estimación interna, no es cifra oficial.",clocks:["UTC","São Paulo","Damasco","La Meca","Dubái"],refreshing:"Actualizando…",stale:"Valores guardados con su fecha",yourCity:"Tu ciudad",close:"Cerrar",regionNews:"Noticias de {r} / {c}",locLoading:"Buscando noticias de tu región…"}
 }[lang];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -209,7 +209,7 @@ function rss(feed,fl,maxAge){
 }
 async function gdelt(q,maxAge){
  const u="https://api.gdeltproject.org/api/v2/doc/doc?query="+encodeURIComponent(q)+
-  "&mode=ArtList&maxrecords=25&format=json&timespan=2h&sort=DateDesc";
+  "&mode=ArtList&maxrecords=25&format=json&timespan="+Math.max(2,Math.round((maxAge||MAXAGE)/3600e3))+"h&sort=DateDesc";
  const d=await jget(u,16000),lm={English:"en",Arabic:"ar",Portuguese:"pt",Spanish:"es"};
  return cleanItems((d.articles||[]).map(a=>({title:a.title,url:a.url,src:a.domain||"GDELT",
   t:Date.parse(String(a.seendate||"").replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/,"$1-$2-$3T$4:$5:$6Z"))})),
@@ -222,9 +222,10 @@ function merge(lists){
  for(const l of lists)for(const h of l){const k=h.title.toLowerCase().replace(/[^\p{L}\p{N} ]/gu,"").slice(0,55);if(!seen.has(k)){seen.add(k);out.push(h)}}
  return out.sort((a,b)=>b.t-a.t);
 }
-async function fetchNews(queries,extraFeeds,hours){
+async function fetchNews(queries,extraFeeds,hours,locLang){
  const maxAge=hours?hours*3600e3:MAXAGE;
- const jobs=[...queries.map(q=>[gq(q,hours||2),lang]),...(extraFeeds||[])];
+ const fl=locLang||lang;
+ const jobs=[...queries.map(q=>["https://news.google.com/rss/search?q="+encodeURIComponent(q+" when:"+(hours||2)+"h")+"&"+GNLOC[fl],fl]),...(extraFeeds||[])];
  const settled=await Promise.allSettled(jobs.map(([f,l])=>rss(f,l,maxAge)));
  let hs=merge(settled.filter(r=>r.status==="fulfilled").map(r=>r.value));
  if(!hs.length&&queries.length){try{hs=await Promise.race([gdelt(queries[0],maxAge),new Promise(r=>setTimeout(()=>r([]),6000))])}catch(e){}}
@@ -438,13 +439,37 @@ async function loadLocation(){
    cacheSet("msLocData_"+lang,{city:forCity,newsHtml,wxHtml});
   };
   (async()=>{
-   let n=(await fetchNews(locQueries(loc),[],72)).slice(0,8);
-   await showNews(n); /* whatever exists shows at once; widening never delays it */
+   /* Small Brazilian cities are rarely indexed in the device-language Google News
+      edition (e.g. en-US), so local queries always use the pt-BR edition and
+      titles are translated for display. */
+   const isBR=/brasil|brazil/i.test(loc.country||"")||loc.city==="Foz do Iguaçu";
+   const fl=isBR?"pt":lang;
+   let n=(await fetchNews(locQueries(loc),[],72,fl)).slice(0,8);
+   await showNews(n);
    if(n.length<3){
-    const wide=await fetchNews([...locQueries(loc),loc.country].filter(Boolean),[],168);
-    const all=merge([n,wide]).slice(0,8);
-    if(all.length>n.length)await showNews(all);
-    else if(!all.length&&alive()&&loc.city===forCity&&(!cached||cached.city!==forCity)){newsHtml="<p>"+esc(T.noNews)+"</p>";render()}
+    const wide=await fetchNews([...locQueries(loc),loc.region,loc.country].filter(Boolean),[],168,fl);
+    n=merge([n,wide]).slice(0,8);
+    if(n.length)await showNews(n);
+   }
+   if(n.length<3){
+    /* Guaranteed fallback: state/country general news, clearly labelled. */
+    const region=loc.region||(isBR?"Paraná":""),country=loc.country||(isBR?"Brasil":"");
+    const fbQ=[region,country,isBR?"Brasil notícias":country+" news"].filter(Boolean);
+    const fbFeeds=isBR?[[BBC.pt[0],"pt"],[DW.pt,"pt"]]:[[BBC[lang][0],lang],[DW[lang],lang]];
+    let fb=merge([n,await fetchNews(fbQ,fbFeeds,168,fl)]).slice(0,8);
+    if(fb.length>n.length&&alive()&&loc.city===forCity){
+     const head="<h3 style='margin:8px 0 6px'>"+esc(T.regionNews.replace("{r}",region||country).replace("{c}",country))+"</h3>";
+     newsHtml=head+rawItems(fb);render();
+     const tr=await withDeadline(itemsHtml(fb),4000,null);
+     if(tr&&alive()&&loc.city===forCity){newsHtml=head+tr;render()}
+     cacheSet("msLocData_"+lang,{city:forCity,newsHtml,wxHtml});
+     n=fb;
+    }
+   }
+   if(!n.length&&alive()&&loc.city===forCity&&(!cached||cached.city!==forCity)){
+    /* Last resort: station headlines already loaded; never a 2-hour empty message here. */
+    if(headlines.length){newsHtml=rawItems(headlines.slice(0,8));render()}
+    else{newsHtml="<p>"+esc(T.locLoading)+"</p>";render()}
    }
   })().catch(()=>{});
   wxP.then(d=>{
