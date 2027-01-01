@@ -201,10 +201,10 @@ async function rssOnce(feed,fl,maxAge){
  ];
  try{return await Promise.any(attempts)}catch(e){return[]}
 }
-function rss(feed,fl,maxAge){
+function rss(feed,fl,maxAge,srcName){
  const key=feed+"|"+fl+"|"+(maxAge||MAXAGE),hit=feedCache.get(key);
- if(hit&&Date.now()-hit.at<8*60e3)return Promise.resolve(hit.hs);
- const work=rssOnce(feed,fl,maxAge).then(hs=>{if(hs.length)feedCache.set(key,{at:Date.now(),hs});return hs});
+ if(hit&&Date.now()-hit.at<8*60e3)return Promise.resolve(srcName?hit.hs.map(h=>({...h,src:srcName})):hit.hs);
+ const work=rssOnce(feed,fl,maxAge).then(hs=>{if(hs.length)feedCache.set(key,{at:Date.now(),hs});return srcName?hs.map(h=>({...h,src:srcName})):hs});
  return Promise.race([work,new Promise(r=>setTimeout(()=>r([]),5500))]);
 }
 async function gdelt(q,maxAge){
@@ -226,7 +226,7 @@ async function fetchNews(queries,extraFeeds,hours,locLang){
  const maxAge=hours?hours*3600e3:MAXAGE;
  const fl=locLang||lang;
  const jobs=[...queries.map(q=>["https://news.google.com/rss/search?q="+encodeURIComponent(q+" when:"+(hours||2)+"h")+"&"+GNLOC[fl],fl]),...(extraFeeds||[])];
- const settled=await Promise.allSettled(jobs.map(([f,l])=>rss(f,l,maxAge)));
+ const settled=await Promise.allSettled(jobs.map(([f,l,src])=>rss(f,l,maxAge,src)));
  let hs=merge(settled.filter(r=>r.status==="fulfilled").map(r=>r.value));
  if(!hs.length&&queries.length){try{hs=await Promise.race([gdelt(queries[0],maxAge),new Promise(r=>setTimeout(()=>r([]),6000))])}catch(e){}}
  return hs;
@@ -382,6 +382,21 @@ async function loadAI(){
  if(hs.length)cacheSet("msAI_"+lang,aiHtml);
  if(openPanel==="ai")openSheet("AI",aiHtml,"Hacker News · Google News · TechCrunch");
 }
+/* Foz do Iguaçu local sources (MAGYA's list). Feeds verified by curl 2027-01-01:
+   H2FOZ, Rádio Cultura Foz, Clickfoz, 100fronteiras, G1 Oeste/Sudoeste and ANBA
+   return real RSS; GDia and Portal da Cidade are Cloudflare-blocked to feed
+   fetchers and Tribuna Foz / Diário de Foz have no working feed, so those four
+   come via Google News pt-BR site: queries. ANBA (Arab-Brazilian context) is
+   added for Arabic devices. Titles are Portuguese and translated to the
+   visitor's device language for display; source name stays with each headline. */
+const FOZ_FEEDS=[
+ ["https://www.h2foz.com.br/feed/","pt","H2FOZ"],
+ ["https://www.radioculturafoz.com.br/rss","pt","Rádio Cultura Foz"],
+ ["https://clickfozdoiguacu.com.br/feed/","pt","Clickfoz"],
+ ["https://100fronteiras.com/feed","pt","100fronteiras"],
+ ["https://g1.globo.com/rss/g1/pr/oeste-sudoeste/","pt","G1 Foz do Iguaçu"]];
+const FOZ_SITE_Q=["site:gdia.com.br Foz do Iguaçu","site:foz.portaldacidade.com",
+ "site:tribunafoz.com.br","site:diariodefoz.com.br Foz do Iguaçu"];
 /* ---------- location: auto city, no permission, triangle -> Foz ----------
    First paint is SYNCHRONOUS: last detected city or timezone fallback
    (America/Sao_Paulo -> Foz do Iguaçu, never the timezone city) + cached
@@ -402,7 +417,7 @@ function locFallback(){
 const withDeadline=(p,ms,fallback)=>Promise.race([Promise.resolve(p).catch(()=>fallback),
  new Promise(r=>setTimeout(()=>r(fallback),ms))]);
 let locGen=0;
-const LOC_SRC="GeoJS · ipwho.is · freeipapi · ipapi.co · Google News · Open-Meteo";
+const LOC_SRC="GeoJS · ipwho.is · freeipapi · ipapi.co · Google News · H2FOZ · GDia · Rádio Cultura Foz · G1 · Portal da Cidade · 100fronteiras · Clickfoz · Diário de Foz · Tribuna Foz · Open-Meteo";
 function locNorm(loc){
  let{city,country,region,lat,lon}=loc;country=country||"";region=region||"";
  const tri=/santa terezinha|ciudad del este|puerto iguaz|foz do igua/i.test(city)||(lat>=-25.95&&lat<=-25.05&&lon>=-54.95&&lon<=-54.15);
@@ -434,7 +449,7 @@ async function loadLocation(){
   const showNews=async news=>{
    if(!alive()||loc.city!==forCity||!news.length)return;
    newsHtml=rawItems(news);render(); /* headlines now, translation after */
-   const tr=await withDeadline(itemsHtml(news),4000,null);
+   const tr=await withDeadline(itemsHtml(news),10000,null);
    if(tr&&alive()&&loc.city===forCity){newsHtml=tr;render()}
    cacheSet("msLocData_"+lang,{city:forCity,newsHtml,wxHtml});
   };
@@ -444,7 +459,12 @@ async function loadLocation(){
       titles are translated for display. */
    const isBR=/brasil|brazil/i.test(loc.country||"")||loc.city==="Foz do Iguaçu";
    const fl=isBR?"pt":lang;
-   let n=(await fetchNews(locQueries(loc),[],72,fl)).slice(0,8);
+   const isFoz=loc.city==="Foz do Iguaçu";
+   /* Foz (incl. border triangle, normalised to Foz): MAGYA's local sources
+      specifically — verified RSS feeds + Google News site: for the blocked /
+      feedless ones; ANBA added on Arabic devices. */
+   const fozFeeds=isFoz?(lang==="ar"?[...FOZ_FEEDS,["https://anba.com.br/feed/","pt","ANBA"]]:FOZ_FEEDS):[];
+   let n=(await fetchNews(isFoz?FOZ_SITE_Q:locQueries(loc),fozFeeds,72,fl)).slice(0,10);
    await showNews(n);
    if(n.length<3){
     const wide=await fetchNews([...locQueries(loc),loc.region,loc.country].filter(Boolean),[],168,fl);
@@ -460,7 +480,7 @@ async function loadLocation(){
     if(fb.length>n.length&&alive()&&loc.city===forCity){
      const head="<h3 style='margin:8px 0 6px'>"+esc(T.regionNews.replace("{r}",region||country).replace("{c}",country))+"</h3>";
      newsHtml=head+rawItems(fb);render();
-     const tr=await withDeadline(itemsHtml(fb),4000,null);
+     const tr=await withDeadline(itemsHtml(fb),10000,null);
      if(tr&&alive()&&loc.city===forCity){newsHtml=head+tr;render()}
      cacheSet("msLocData_"+lang,{city:forCity,newsHtml,wxHtml});
      n=fb;
