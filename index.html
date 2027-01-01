@@ -9,37 +9,33 @@
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(130% 80% at 50% 0%,#0a2a4a 0%,var(--bg) 55%);color:var(--txt);min-height:100dvh;padding-bottom:118px}
 a{color:var(--sky)}button{font-family:inherit}
 .wrap{width:min(100%,560px);margin-inline:auto}
-header{padding:12px 14px 2px}
+header{padding:7px 12px 0}
 .titleRow{display:flex;align-items:center;justify-content:flex-end;gap:10px;direction:ltr}
-h1{margin:0;font-size:clamp(20px,5.8vw,32px);letter-spacing:3px;color:var(--sky);font-weight:800;white-space:nowrap}
-.eye{border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--sky);font-weight:700;display:flex;gap:6px;align-items:center;font-size:15px;flex:none;background:rgba(8,32,56,.5)}
-.dot{width:13px;height:13px;border-radius:50%;background:#2b7fb8;flex:none;animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{0%,100%{transform:scale(.75);opacity:.6;box-shadow:0 0 3px #2b7fb8}50%{transform:scale(1.3);opacity:1;box-shadow:0 0 16px #38b6e8}}
-#dateline{display:flex;align-items:center;justify-content:flex-end;gap:9px;color:#cfe6f5;font-size:14px;margin-top:3px;direction:ltr}
-#dateline .dot{width:11px;height:11px}
-.midRow{display:grid;direction:ltr;grid-template-columns:auto 1fr;align-items:center;gap:8px;padding:8px 12px 0}
+h1{margin:0;font-size:clamp(16px,4.6vw,24px);letter-spacing:2px;color:var(--sky);font-weight:800;white-space:nowrap}
+.eye{border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--sky);font-weight:700;display:flex;gap:5px;align-items:center;font-size:13px;flex:none;background:rgba(8,32,56,.5)}
+#dateline{display:flex;align-items:center;justify-content:flex-end;color:#cfe6f5;font-size:12px;margin-top:1px;direction:ltr}
+.midRow{display:grid;direction:ltr;grid-template-columns:auto 1fr;align-items:center;gap:7px;padding:5px 12px 0}
 .icons{display:flex;gap:8px;direction:ltr}
-.icons a{width:46px;height:46px;border:1.5px solid var(--line);border-radius:50%;display:grid;place-items:center;text-decoration:none;background:rgba(8,32,56,.45)}
-.icons svg{width:22px;height:22px}
-#tension{justify-self:end;width:min(56vw,340px);border:1px solid var(--line);border-radius:16px;background:var(--card);padding:8px 14px;cursor:pointer;text-align:start}
+.icons a{width:36px;height:36px;border:1.5px solid var(--line);border-radius:50%;display:grid;place-items:center;text-decoration:none;background:rgba(8,32,56,.45)}
+.icons svg{width:18px;height:18px}
+#tension{justify-self:end;width:min(58vw,320px);border:1px solid var(--line);border-radius:13px;background:var(--card);padding:5px 11px;cursor:pointer;text-align:start}
 #tension .tTop{display:flex;align-items:center;gap:9px}
-#tension b{font-size:30px;color:var(--sky);line-height:1}
-#tension .tLab{font-weight:800;font-size:15px;color:var(--txt)}
-#tBar{height:7px;border-radius:99px;background:#123a5c;margin:7px 0 5px;overflow:hidden}
+#tension b{font-size:22px;color:var(--sky);line-height:1}
+#tension .tLab{font-weight:800;font-size:13px;color:var(--txt)}
+#tBar{height:5px;border-radius:99px;background:#123a5c;margin:4px 0 3px;overflow:hidden}
 #tFill{height:100%;background:linear-gradient(90deg,#37e0a0,var(--sky),var(--gold),#e74c3c);width:2%;transition:width .8s}
-#tension .tLow{color:var(--mut);font-size:13px}
-#clocks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 6px 2px;text-align:center}
-.clock{min-width:0}.clock b{display:block;font-size:clamp(15px,4.6vw,23px);color:var(--sky)}
-.clock span{font-size:12px;color:#cfe6f5;white-space:nowrap}
-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:7px 8px 9px;border-bottom:1px solid rgba(93,185,232,.25)}
-nav button{background:rgba(8,32,56,.55);color:var(--txt);border:1px solid var(--line);border-radius:13px;padding:8px 0 7px;font-size:12px;min-height:56px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0}
-nav button svg{width:22px;height:22px;fill:none;stroke:#cfe6f5;stroke-width:1.7}
+#tension .tLow{color:var(--mut);font-size:11.5px}
+#clocks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 4px 0;text-align:center}
+.clock{min-width:0}.clock b{display:block;font-size:clamp(13px,3.8vw,18px);line-height:1.15;color:var(--sky)}
+.clock span{font-size:10px;color:#cfe6f5;white-space:nowrap}
+nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:5px 8px 6px;border-bottom:1px solid rgba(93,185,232,.25)}
+nav button{background:rgba(8,32,56,.55);color:var(--txt);border:1px solid var(--line);border-radius:11px;padding:5px 0;min-height:40px;cursor:pointer;display:flex;align-items:center;justify-content:center;min-width:0}
+nav button svg{width:21px;height:21px;fill:none;stroke:#cfe6f5;stroke-width:1.7}
 nav button.on{border-color:var(--gold);color:var(--gold)}nav button.on svg{stroke:var(--gold)}
 #globeWrap{position:relative;display:grid;place-items:center;padding:4px 8px 0}
-canvas#globe{display:block;width:min(92vw,500px,calc(100dvh - 445px));height:min(92vw,500px,calc(100dvh - 445px));min-width:210px;min-height:210px;cursor:pointer}
-#searchBtn{position:absolute;left:14px;top:12px;width:50px;height:50px;border-radius:15px;border:1px solid var(--line);background:rgba(8,32,56,.6);cursor:pointer;display:grid;place-items:center;z-index:3}
-#searchBtn svg{width:26px;height:26px;fill:none;stroke:var(--sky);stroke-width:2}
-.ad{margin:10px 12px;background:#041426;border:1px dashed var(--line);border-radius:12px;padding:12px;text-align:center;color:var(--mut);font-size:13px}
+canvas#globe{display:block;width:min(96vw,540px,calc(100dvh - 315px));aspect-ratio:1/1;height:auto;min-width:220px;cursor:pointer}
+#searchBtn{position:absolute;left:10px;top:8px;width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:rgba(8,32,56,.6);cursor:pointer;display:grid;place-items:center;z-index:3}
+#searchBtn svg{width:20px;height:20px;fill:none;stroke:var(--sky);stroke-width:2}
 #sheet{position:fixed;left:0;right:0;bottom:112px;max-height:62dvh;overflow:auto;background:rgba(4,20,38,.98);border-top:1.5px solid var(--gold);border-radius:18px 18px 0 0;padding:14px 16px 18px;z-index:6;display:none;width:min(100%,560px);margin-inline:auto}
 #sheet.on{display:block}
 #sheet h2{margin:0 0 8px;color:var(--gold);font-size:20px;padding-inline-end:40px}
@@ -60,10 +56,8 @@ input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);ba
 .sRow{display:flex;gap:8px}.sRow input{flex:1;min-width:0}
 .btn{background:var(--gold);color:#201503;border:0;border-radius:12px;padding:12px 18px;font-weight:800;cursor:pointer}
 #tickerWrap{position:fixed;left:0;right:0;bottom:56px;background:#041426;border-top:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:7px 9px;z-index:5;direction:ltr}
-#liveBadge{background:#f06a6a;color:#fff;font-weight:800;border-radius:11px;padding:10px 16px;display:flex;align-items:center;gap:8px;font-size:16px;flex:none;order:2}
+#liveBadge{background:#d92323;color:#fff;font-weight:800;border-radius:9px;padding:7px 12px;display:flex;align-items:center;gap:7px;font-size:14px;flex:none;order:2;letter-spacing:1px}
 #liveBadge i{width:10px;height:10px;border-radius:50%;background:#fff;display:inline-block}
-#liveBadge.off{background:#123a5c;color:var(--mut)}
-#liveBadge.off i{background:var(--mut)}
 #ticker{flex:1;overflow:hidden;white-space:nowrap;order:1;mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
 #tickerInner{display:inline-block;white-space:nowrap;animation:scroll 45s linear infinite;font-size:17px;will-change:transform}
 #tickerInner span{padding:0 26px}
@@ -81,7 +75,7 @@ footer .ficons svg{width:20px;height:20px;fill:none;stroke-width:1.8}
 <div id="ptr"></div>
 <header class="wrap"><div class="titleRow">
 <span class="eye"><span id="views">1</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38b6e8" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/></svg></span>
-<h1>MAGYA STATION</h1><span class="dot"></span></div>
+<h1>MAGYA STATION</h1></div>
 <div id="dateline"></div></header>
 <div class="midRow wrap">
 <div class="icons">
@@ -97,7 +91,6 @@ footer .ficons svg{width:20px;height:20px;fill:none;stroke-width:1.8}
 <button id="searchBtn" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg></button>
 <canvas id="globe"></canvas>
 </div>
-<div class="ad wrap" id="ad"></div>
 <div id="sheet" role="dialog"></div>
 <div id="tickerWrap"><div id="ticker"><div id="tickerInner">…</div></div><div id="liveBadge"></div></div>
 <footer><a href="https://share.google/Bc8FAOyAqTPNTGsBZ" target="_blank" rel="noopener">Caminhos da Síria</a>
@@ -113,21 +106,20 @@ const L=(navigator.language||"en").slice(0,2).toLowerCase();
 const lang=["ar","pt","es"].includes(L)?L:"en";
 document.documentElement.lang=lang;if(lang==="ar")document.documentElement.dir="rtl";
 const T={
-ar:{news:"الأخبار",markets:"الأسواق",quakes:"الزلازل",weather:"الطقس",location:"الموقع",ai:"AI",live:"مباشر",noLive:"لا عناوين عاجلة مؤكدة في آخر ساعتين",loading:"جارٍ جلب العناوين العاجلة…",tension:"مؤشر التوتر",low:"توتر منخفض",mid:"توتر متوسط",high:"توتر مرتفع",ad:"مساحة إعلانية",sponsor:"برعاية Caminhos da Síria Restaurante — Foz do Iguaçu",now:"الآن",min:"قبل {n} دقيقة",src:"المصادر",updated:"حُدّث",noNews:"لا عناوين موثقة في آخر ساعتين لهذا المكان.",detecting:"جارٍ تحديد مدينتك تلقائياً…",search:"بحث",searchPh:"ابحث عن بلد أو مدينة…",all:"الكل",syria:"سوريا",brazil:"البرازيل",sport:"رياضة",tech:"تقنية",economy:"اقتصاد",alerts:"تنبيهات",tensionWhy:"كيف حُسب؟ من عناوين المحطة نفسها في آخر ساعتين: كلمات الشدة وحداثة الخبر وتكراره عبر المصادر. لا زلازل ولا أسواق ولا طقس. تقدير داخلي للمحطة، ليس رقماً رسمياً.",clocks:["UTC","ساو باولو","دمشق","مكة","دبي"],refreshing:"جارٍ التحديث…",stale:"قيم محفوظة بتاريخها",yourCity:"مدينتك",close:"إغلاق"},
-pt:{news:"Notícias",markets:"Mercados",quakes:"Terremotos",weather:"Tempo",location:"Localização",ai:"AI",live:"AO VIVO",noLive:"Sem manchetes urgentes confirmadas nas últimas 2 horas",loading:"Buscando manchetes urgentes…",tension:"Índice de tensão",low:"Tensão baixa",mid:"Tensão média",high:"Tensão alta",ad:"Espaço publicitário",sponsor:"Patrocínio: Caminhos da Síria Restaurante — Foz do Iguaçu",now:"agora",min:"há {n} min",src:"Fontes",updated:"Atualizado",noNews:"Sem manchetes confirmadas nas últimas 2 horas para este lugar.",detecting:"Detectando sua cidade automaticamente…",search:"Buscar",searchPh:"Busque um país ou cidade…",all:"Tudo",syria:"Síria",brazil:"Brasil",sport:"Esporte",tech:"Tecnologia",economy:"Economia",alerts:"Alertas",tensionWhy:"Como é calculado? Das próprias manchetes da estação nas últimas 2 horas: palavras de gravidade, recência e repetição entre fontes. Sem terremotos, mercados ou tempo. Estimativa interna, não é número oficial.",clocks:["UTC","São Paulo","Damasco","Meca","Dubai"],refreshing:"Atualizando…",stale:"Valores salvos com data",yourCity:"Sua cidade",close:"Fechar"},
-en:{news:"News",markets:"Markets",quakes:"Earthquakes",weather:"Weather",location:"Location",ai:"AI",live:"LIVE",noLive:"No confirmed urgent headlines in the last 2 hours",loading:"Loading urgent headlines…",tension:"Tension index",low:"Low tension",mid:"Medium tension",high:"High tension",ad:"Advertising space",sponsor:"Sponsored by Caminhos da Síria Restaurante — Foz do Iguaçu",now:"now",min:"{n} min ago",src:"Sources",updated:"Updated",noNews:"No verified headlines in the last 2 hours for this place.",detecting:"Detecting your city automatically…",search:"Search",searchPh:"Search a country or city…",all:"All",syria:"Syria",brazil:"Brazil",sport:"Sport",tech:"Tech",economy:"Economy",alerts:"Alerts",tensionWhy:"How is it calculated? From the station's own headlines in the last 2 hours: severity words, recency and corroboration across sources. No earthquakes, markets or weather. An internal estimate, not an official figure.",clocks:["UTC","São Paulo","Damascus","Mecca","Dubai"],refreshing:"Refreshing…",stale:"Saved values with their date",yourCity:"Your city",close:"Close"},
-es:{news:"Noticias",markets:"Mercados",quakes:"Sismos",weather:"Clima",location:"Ubicación",ai:"AI",live:"EN VIVO",noLive:"Sin titulares urgentes confirmados en las últimas 2 horas",loading:"Cargando titulares urgentes…",tension:"Índice de tensión",low:"Tensión baja",mid:"Tensión media",high:"Tensión alta",ad:"Espacio publicitario",sponsor:"Patrocinado por Caminhos da Síria Restaurante — Foz do Iguaçu",now:"ahora",min:"hace {n} min",src:"Fuentes",updated:"Actualizado",noNews:"Sin titulares verificados en las últimas 2 horas para este lugar.",detecting:"Detectando tu ciudad automáticamente…",search:"Buscar",searchPh:"Busca un país o ciudad…",all:"Todo",syria:"Siria",brazil:"Brasil",sport:"Deporte",tech:"Tecnología",economy:"Economía",alerts:"Alertas",tensionWhy:"¿Cómo se calcula? De los propios titulares de la estación en las últimas 2 horas: palabras de gravedad, recencia y corroboración entre fuentes. Sin sismos, mercados ni clima. Estimación interna, no es cifra oficial.",clocks:["UTC","São Paulo","Damasco","La Meca","Dubái"],refreshing:"Actualizando…",stale:"Valores guardados con su fecha",yourCity:"Tu ciudad",close:"Cerrar"}
+ar:{news:"الأخبار",markets:"الأسواق",quakes:"الزلازل",weather:"الطقس",location:"الموقع",ai:"AI",live:"Live",noLive:"لا عناوين عاجلة مؤكدة في آخر ساعتين",loading:"جارٍ جلب العناوين العاجلة…",tension:"مؤشر التوتر",low:"توتر منخفض",mid:"توتر متوسط",high:"توتر مرتفع",ad:"مساحة إعلانية",sponsor:"برعاية Caminhos da Síria Restaurante — Foz do Iguaçu",now:"الآن",min:"قبل {n} دقيقة",src:"المصادر",updated:"حُدّث",noNews:"لا عناوين موثقة في آخر ساعتين لهذا المكان.",detecting:"جارٍ تحديد مدينتك تلقائياً…",search:"بحث",searchPh:"ابحث عن بلد أو مدينة…",all:"الكل",syria:"سوريا",brazil:"البرازيل",sport:"رياضة",tech:"تقنية",economy:"اقتصاد",alerts:"تنبيهات",tensionWhy:"كيف حُسب؟ من عناوين المحطة نفسها في آخر ساعتين: كلمات الشدة وحداثة الخبر وتكراره عبر المصادر. لا زلازل ولا أسواق ولا طقس. تقدير داخلي للمحطة، ليس رقماً رسمياً.",clocks:["UTC","ساو باولو","دمشق","مكة","دبي"],refreshing:"جارٍ التحديث…",stale:"قيم محفوظة بتاريخها",yourCity:"مدينتك",close:"إغلاق"},
+pt:{news:"Notícias",markets:"Mercados",quakes:"Terremotos",weather:"Tempo",location:"Localização",ai:"AI",live:"Live",noLive:"Sem manchetes urgentes confirmadas nas últimas 2 horas",loading:"Buscando manchetes urgentes…",tension:"Índice de tensão",low:"Tensão baixa",mid:"Tensão média",high:"Tensão alta",ad:"Espaço publicitário",sponsor:"Patrocínio: Caminhos da Síria Restaurante — Foz do Iguaçu",now:"agora",min:"há {n} min",src:"Fontes",updated:"Atualizado",noNews:"Sem manchetes confirmadas nas últimas 2 horas para este lugar.",detecting:"Detectando sua cidade automaticamente…",search:"Buscar",searchPh:"Busque um país ou cidade…",all:"Tudo",syria:"Síria",brazil:"Brasil",sport:"Esporte",tech:"Tecnologia",economy:"Economia",alerts:"Alertas",tensionWhy:"Como é calculado? Das próprias manchetes da estação nas últimas 2 horas: palavras de gravidade, recência e repetição entre fontes. Sem terremotos, mercados ou tempo. Estimativa interna, não é número oficial.",clocks:["UTC","São Paulo","Damasco","Meca","Dubai"],refreshing:"Atualizando…",stale:"Valores salvos com data",yourCity:"Sua cidade",close:"Fechar"},
+en:{news:"News",markets:"Markets",quakes:"Earthquakes",weather:"Weather",location:"Location",ai:"AI",live:"Live",noLive:"No confirmed urgent headlines in the last 2 hours",loading:"Loading urgent headlines…",tension:"Tension index",low:"Low tension",mid:"Medium tension",high:"High tension",ad:"Advertising space",sponsor:"Sponsored by Caminhos da Síria Restaurante — Foz do Iguaçu",now:"now",min:"{n} min ago",src:"Sources",updated:"Updated",noNews:"No verified headlines in the last 2 hours for this place.",detecting:"Detecting your city automatically…",search:"Search",searchPh:"Search a country or city…",all:"All",syria:"Syria",brazil:"Brazil",sport:"Sport",tech:"Tech",economy:"Economy",alerts:"Alerts",tensionWhy:"How is it calculated? From the station's own headlines in the last 2 hours: severity words, recency and corroboration across sources. No earthquakes, markets or weather. An internal estimate, not an official figure.",clocks:["UTC","São Paulo","Damascus","Mecca","Dubai"],refreshing:"Refreshing…",stale:"Saved values with their date",yourCity:"Your city",close:"Close"},
+es:{news:"Noticias",markets:"Mercados",quakes:"Sismos",weather:"Clima",location:"Ubicación",ai:"AI",live:"Live",noLive:"Sin titulares urgentes confirmados en las últimas 2 horas",loading:"Cargando titulares urgentes…",tension:"Índice de tensión",low:"Tensión baja",mid:"Tensión media",high:"Tensión alta",ad:"Espacio publicitario",sponsor:"Patrocinado por Caminhos da Síria Restaurante — Foz do Iguaçu",now:"ahora",min:"hace {n} min",src:"Fuentes",updated:"Actualizado",noNews:"Sin titulares verificados en las últimas 2 horas para este lugar.",detecting:"Detectando tu ciudad automáticamente…",search:"Buscar",searchPh:"Busca un país o ciudad…",all:"Todo",syria:"Siria",brazil:"Brasil",sport:"Deporte",tech:"Tecnología",economy:"Economía",alerts:"Alertas",tensionWhy:"¿Cómo se calcula? De los propios titulares de la estación en las últimas 2 horas: palabras de gravedad, recencia y corroboración entre fuentes. Sin sismos, mercados ni clima. Estimación interna, no es cifra oficial.",clocks:["UTC","São Paulo","Damasco","La Meca","Dubái"],refreshing:"Actualizando…",stale:"Valores guardados con su fecha",yourCity:"Tu ciudad",close:"Cerrar"}
 }[lang];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const age=t=>{const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<2?T.now:T.min.replace("{n}",m)};
-const H2=2*3600e3;
+const H2=2*3600e3;let MAXAGE=H2;
 async function jget(u,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||9000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
 /* counter: eye + number, visible to visitor (per-device count on this link) */
 try{let v=(+localStorage.getItem("msViews")||0)+1;localStorage.setItem("msViews",v);$("#views").textContent=v}catch(e){$("#views").textContent="1"}
-$("#ad").textContent=T.ad+" · "+T.sponsor;
 $("#year").textContent=new Date().getFullYear();
-function dateline(){$("#dateline").innerHTML="<span>"+esc(new Intl.DateTimeFormat(lang,{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date())+" ("+T.now+")")+'</span><span class="dot"></span>'}
+function dateline(){$("#dateline").innerHTML="<span>"+esc(new Intl.DateTimeFormat(lang,{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date())+" ("+T.now+")")+"</span>"}
 dateline();setInterval(dateline,30000);
 /* clocks + tension */
 let tensionVal=10;try{const c=JSON.parse(localStorage.getItem("msTension")||"null");if(c&&isFinite(c.v))tensionVal=Math.max(1,Math.min(100,c.v))}catch(e){}
@@ -142,7 +134,7 @@ $("#tension").onclick=()=>openSheet(T.tension,"<p style='line-height:1.7'>"+esc(
 /* nav + sheet */
 const PANELS=[["news",T.news],["markets",T.markets],["quakes",T.quakes],["weather",T.weather],["location",T.location],["ai",T.ai]];
 const NICON={news:'<path d="M5 4h13v16H5zM18 8h2v10a2 2 0 0 1-2 2M8 8h7M8 12h7M8 16h5"/>',markets:'<path d="M4 19L9 12l4 3 6-8M15 7h4v4"/>',quakes:'<path d="M3 8c3-3 6 3 9 0s6 3 9 0M3 13c3-3 6 3 9 0s6 3 9 0M3 18c3-3 6 3 9 0s6 3 9 0"/>',weather:'<circle cx="9" cy="9" r="3.5"/><path d="M9 2v2M2 9h2M4 4l1.5 1.5M14 4l-1.5 1.5M7 21h10a4 4 0 0 0 .5-7.95A5.5 5.5 0 0 0 7 15.5 3.5 3.5 0 0 0 7 21z"/>',location:'<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/>',ai:'<path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>'};
-$("#nav").innerHTML=PANELS.map(([k,n])=>'<button data-p="'+k+'"><svg viewBox="0 0 24 24">'+NICON[k]+"</svg>"+esc(n)+"</button>").join("");
+$("#nav").innerHTML=PANELS.map(([k,n])=>'<button data-p="'+k+'" aria-label="'+esc(n)+'" title="'+esc(n)+'"><svg viewBox="0 0 24 24">'+NICON[k]+"</svg></button>").join("");
 let openPanel=null;
 function openSheet(title,html,src,stampNote){
  const s=$("#sheet");s.innerHTML='<button class="close" aria-label="'+esc(T.close)+'">✕</button><h2>'+esc(title)+'</h2><div class="body">'+html+'</div><div class="src">'+esc(T.src)+": "+esc(src)+" · "+esc(stampNote||(T.updated+" "+new Date().toLocaleTimeString(lang,{hour:"2-digit",minute:"2-digit"})))+"</div>";
@@ -179,7 +171,7 @@ function cleanItems(items,fl){
   let title=String(it.title||"").replace(/\s+-\s+[^-]{2,40}$/,"").trim();
   const src=it.src||((String(it.title||"").match(/-\s+([^-]{2,40})$/)||[])[1]||"").trim();
   return{title,url:it.url,src:src||"Google News",t:it.t,lang:fl};
- }).filter(h=>h.title&&h.url&&isFinite(h.t)&&Date.now()-h.t<=H2&&Date.now()-h.t>=-600e3&&!TR_BAD.test(h.title));
+ }).filter(h=>h.title&&h.url&&isFinite(h.t)&&Date.now()-h.t<=MAXAGE&&Date.now()-h.t>=-600e3&&!TR_BAD.test(h.title));
 }
 async function tget(u,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||9000);
  try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.text()}finally{clearTimeout(t)}}
@@ -192,30 +184,25 @@ function parseXmlFeed(txt,fl){
   t:Date.parse((it.querySelector("pubDate")||{}).textContent||"")})),fl);
 }
 async function rssOnce(feed,fl){
- const wait=Math.max(0,lastRssAt+1200-Date.now());
- if(wait)await new Promise(r=>setTimeout(r,wait));
- lastRssAt=Date.now();
- try{const d=await jget("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(feed),11000);
-  if(d.status!=="ok")throw new Error("rss");
-  return cleanItems((d.items||[]).map(it=>({title:it.title,url:it.link,
-   src:(it.author&&it.author.length<40)?it.author:"",t:Date.parse(it.pubDate)})),fl);
- }catch(e){}
- try{return parseXmlFeed(await tget("https://api.allorigins.win/raw?url="+encodeURIComponent(feed),9000),fl)}catch(e){}
- try{return parseXmlFeed(await tget("https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(feed),9000),fl)}catch(e){}
- const d=await jget("https://feed2json.org/convert?url="+encodeURIComponent(feed),9000);
- return cleanItems((d.items||[]).map(it=>({title:it.title,url:it.url||it.external_url,src:"",
-  t:Date.parse(it.date_published||"")})),fl);
+ const attempts=[
+  (async()=>{const d=await jget("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(feed),9000);
+   if(d.status!=="ok")throw new Error("rss");
+   const hs=cleanItems((d.items||[]).map(it=>({title:it.title,url:it.link,src:(it.author&&it.author.length<40)?it.author:"",t:Date.parse(it.pubDate)})),fl);
+   if(!hs.length)throw new Error("empty");return hs})(),
+  (async()=>{const hs=parseXmlFeed(await tget("https://api.allorigins.win/raw?url="+encodeURIComponent(feed),8000),fl);
+   if(!hs.length)throw new Error("empty");return hs})(),
+  (async()=>{const hs=parseXmlFeed(await tget("https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(feed),8000),fl);
+   if(!hs.length)throw new Error("empty");return hs})(),
+  (async()=>{const d=await jget("https://feed2json.org/convert?url="+encodeURIComponent(feed),8000);
+   const hs=cleanItems((d.items||[]).map(it=>({title:it.title,url:it.url||it.external_url,src:"",t:Date.parse(it.date_published||"")})),fl);
+   if(!hs.length)throw new Error("empty");return hs})()
+ ];
+ try{return await Promise.any(attempts)}catch(e){return[]}
 }
 function rss(feed,fl){
- const key=feed+"|"+fl,hit=feedCache.get(key);
- if(hit&&Date.now()-hit.at<10*60e3)return Promise.resolve(hit.hs);
- const run=rssChain.then(async()=>{
-  const hs=await rssOnce(feed,fl);
-  feedCache.set(key,{at:Date.now(),hs});
-  return hs;
- });
- rssChain=run.catch(()=>{});
- return run;
+ const key=feed+"|"+fl+"|"+MAXAGE,hit=feedCache.get(key);
+ if(hit&&Date.now()-hit.at<8*60e3)return Promise.resolve(hit.hs);
+ return rssOnce(feed,fl).then(hs=>{if(hs.length)feedCache.set(key,{at:Date.now(),hs});return hs});
 }
 async function gdelt(q){
  const u="https://api.gdeltproject.org/api/v2/doc/doc?query="+encodeURIComponent(q)+
@@ -225,22 +212,22 @@ async function gdelt(q){
   t:Date.parse(String(a.seendate||"").replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/,"$1-$2-$3T$4:$5:$6Z"))})),
   lm[(d.articles&&d.articles[0]&&d.articles[0].language)||""]||"en");
 }
-const gq=q=>"https://news.google.com/rss/search?q="+encodeURIComponent(q+" when:2h")+"&"+GNLOC[lang];
+const gq=(q,h)=>"https://news.google.com/rss/search?q="+encodeURIComponent(q+" when:"+(h||2)+"h")+"&"+GNLOC[lang];
 const gtop="https://news.google.com/rss?"+GNLOC[lang];
 function merge(lists){
  const seen=new Set(),out=[];
  for(const l of lists)for(const h of l){const k=h.title.toLowerCase().replace(/[^\p{L}\p{N} ]/gu,"").slice(0,55);if(!seen.has(k)){seen.add(k);out.push(h)}}
  return out.sort((a,b)=>b.t-a.t);
 }
-async function fetchNews(queries,extraFeeds){
- const jobs=[...queries.map(q=>[gq(q),lang]),...(extraFeeds||[])];
- const out=[];
- for(const[jobFeed,jobLang]of jobs){
-  try{const hs=await rss(jobFeed,jobLang);out.push(hs);if(out.flat().length>=6)break}catch(e){}
- }
- let hs=merge(out);
- if(!hs.length&&queries.length){try{hs=await gdelt(queries[0])}catch(e){}}
- return hs;
+async function fetchNews(queries,extraFeeds,hours){
+ const prev=MAXAGE;if(hours)MAXAGE=hours*3600e3;
+ try{
+  const jobs=[...queries.map(q=>[gq(q,hours||2),lang]),...(extraFeeds||[])];
+  const settled=await Promise.allSettled(jobs.map(([f,l])=>rss(f,l)));
+  let hs=merge(settled.filter(r=>r.status==="fulfilled").map(r=>r.value));
+  if(!hs.length&&queries.length){try{hs=await gdelt(queries[0])}catch(e){}}
+  return hs;
+ }finally{MAXAGE=prev}
 }
 const URG=/عاجل|قصف|انفجار|هجوم|قتلى|حرب|زلزال|إعصار|فيضان|breaking|attack|explosion|killed|war|earthquake|hurricane|flood|ataque|explosão|mortos|guerra|terremoto|inundação|ataque|explosión|muertos|terremoto/i;
 const SEV=[[/حرب|war|guerra|قصف|bombard|missile|صاروخ/i,5],[/انفجار|explosion|explosão|explosión|هجوم|attack|ataque/i,4],[/قتلى|killed|mortos|muertos|زلزال|earthquake|terremoto|إعصار|hurricane/i,3],[/عاجل|breaking|urgente|أزمة|crisis|crise/i,2]];
@@ -254,8 +241,8 @@ function computeTension(hs){
  try{localStorage.setItem("msTension",JSON.stringify({v:tensionVal,t:Date.now()}))}catch(e){}
  clocks();
 }
-function setTicker(txt,urgent){const b=$("#liveBadge");b.classList.toggle("off",!urgent);b.innerHTML="<i></i>"+esc(T.live);$("#tickerInner").innerHTML="<span>"+esc(txt)+"</span><span>"+esc(txt)+"</span>"}
-try{const ct=JSON.parse(localStorage.getItem("msTicker_"+lang)||"null");setTicker(ct&&Date.now()-ct.t<H2?ct.txt:T.loading,!!(ct&&ct.urg&&Date.now()-ct.t<H2))}catch(e){setTicker(T.loading)}
+function setTicker(txt,urgent){const b=$("#liveBadge");b.innerHTML="<i></i>Live";$("#tickerInner").innerHTML="<span>"+esc(txt)+"</span><span>"+esc(txt)+"</span>"}
+try{const ct=JSON.parse(localStorage.getItem("msTicker_"+lang)||"null");setTicker(ct&&ct.txt?ct.txt:T.loading,true)}catch(e){setTicker(T.loading)}
 async function itemsHtml(hs){
  return (await Promise.all(hs.map(async h=>'<div class="item"><a href="'+esc(h.url)+'" target="_blank" rel="noopener">'+esc(await translate(h.title,h.lang))+'</a><div class="meta">'+esc(h.src)+" · "+age(h.t)+"</div></div>"))).join("");
 }
@@ -274,11 +261,18 @@ async function loadNews(skipRender){
  computeTension(headlines);
  litPlaces=PLACES.filter(p=>headlines.some(h=>p[3].test(h.title)));
  if(!litPlaces.some(p=>p[0]==="Foz do Iguaçu"))litPlaces.push(PLACES[0]);
- const urg=headlines.filter(h=>URG.test(h.title));
- const tick=(urg.length?urg:headlines).slice(0,8);
+ let urg=headlines.filter(h=>URG.test(h.title));
+ let tick=(urg.length?urg:headlines).slice(0,8);
+ if(!tick.length){
+  const POL={ar:"سياسة عالمية عاجل",pt:"política mundial urgente",en:"world politics breaking",es:"política mundial última hora"}[lang];
+  for(const hrs of[6,12,24,48]){
+   try{const wide=await fetchNews([POL,BROAD[lang]],[],hrs);
+    if(wide.length){tick=wide.slice(0,8);urg=wide;break}}catch(e){}
+  }
+ }
  if(tick.length){const txt=(await Promise.all(tick.map(h=>translate(h.title,h.lang)))).join("  •  ");
   setTicker(txt,urg.length>0);try{localStorage.setItem("msTicker_"+lang,JSON.stringify({txt,urg:urg.length>0,t:Date.now()}))}catch(e){}}
- else setTicker(T.noLive);
+ else setTicker(T.loading,true);
  if(openPanel==="news"&&!skipRender)renderNews("all");
 }
 const CATS={all:null,syria:{ar:"سوريا",pt:"Síria",en:"Syria",es:"Siria"},brazil:{ar:"البرازيل",pt:"Brasil",en:"Brazil",es:"Brasil"},sport:{ar:"رياضة كرة القدم",pt:"futebol esporte",en:"football sport",es:"fútbol deporte"},tech:{ar:"تقنية",pt:"tecnologia",en:"technology",es:"tecnología"},economy:{ar:"اقتصاد أسواق",pt:"economia mercados",en:"economy markets",es:"economía mercados"}};
@@ -377,16 +371,18 @@ async function loadAI(){
  if(gn.status==="fulfilled")hs=hs.concat(gn.value);
  if(tc.status==="fulfilled")hs=hs.concat(tc.value);
  hs=merge([hs]).slice(0,15);
+ if(!hs.length){try{hs=(await fetchNews([q],[],24)).slice(0,15)}catch(e){}}
  if(openPanel!=="ai")return;
  openSheet("AI",hs.length?await itemsHtml(hs):"<p>"+esc(T.noNews)+"</p>","Hacker News · Google News · TechCrunch");
 }
 /* ---------- location: auto city, no permission, triangle -> Foz ---------- */
 async function loadLocation(){
  openSheet(T.location,"<p>"+esc(T.detecting)+"</p>","ipwho.is · freeipapi · ipapi.co · Google News · Open-Meteo");
- const svc=[["https://ipwho.is/",d=>d.success===false?null:{city:d.city,country:d.country,lat:+d.latitude,lon:+d.longitude}],
+ const svc=[["https://get.geojs.io/v1/ip/geo.json",d=>({city:d.city,country:d.country,lat:+d.latitude,lon:+d.longitude})],
+  ["https://ipwho.is/",d=>d.success===false?null:{city:d.city,country:d.country,lat:+d.latitude,lon:+d.longitude}],
   ["https://freeipapi.com/api/json",d=>({city:d.cityName,country:d.countryName,lat:+d.latitude,lon:+d.longitude})],
   ["https://ipapi.co/json/",d=>({city:d.city,country:d.country_name,lat:+d.latitude,lon:+d.longitude})]];
- const rs=await Promise.allSettled(svc.map(async([u,f])=>f(await jget(u,6000))));
+ const rs=await Promise.allSettled(svc.map(async([u,f])=>f(await jget(u,4500))));
  const pts=rs.filter(r=>r.status==="fulfilled"&&r.value&&isFinite(r.value.lat)&&r.value.city).map(r=>r.value);
  let city="Foz do Iguaçu",lat=-25.55,lon=-54.59,country="Brasil";
  if(pts.length){
@@ -399,6 +395,7 @@ async function loadLocation(){
  }
  let news=[];
  try{news=await fetchNews([city],[])}catch(e){}
+ if(!news.length){try{news=await fetchNews([city],[],24)}catch(e){}}
  if(news.length<3&&city==="Foz do Iguaçu"){try{const m=await fetchNews(["Foz do Iguaçu","Paraná"],[]);news=merge([news,m])}catch(e){}}
  let wxHtml="";
  try{const d=await wx(lat,lon);wxHtml='<div class="tile" style="margin-top:10px">'+esc(city)+"<b>"+Math.round(d.current.temperature_2m)+"°</b>"+esc(wxCond(d.current.weather_code))+" · "+Math.round(d.daily.temperature_2m_min[0])+"° / "+Math.round(d.daily.temperature_2m_max[0])+"°</div>"}catch(e){}
@@ -444,7 +441,7 @@ function proj(lon,lat,cx,cy,R){
  return[cx+R*x,cy-R*y,z];
 }
 function drawGlobe(){
- const c=$("#globe"),size=c.clientWidth||320,dpr=Math.min(2,devicePixelRatio||1);
+ const c=$("#globe"),size=Math.min(c.clientWidth||320,c.clientHeight||c.clientWidth||320),dpr=Math.min(2,devicePixelRatio||1);
  if(c.width!==Math.round(size*dpr)){c.width=c.height=Math.round(size*dpr)}
  const x=c.getContext("2d"),W=c.width,cx=W/2,cy=W/2,R=W/2-4*dpr;
  rot=(rot+0.045)%360;
@@ -464,21 +461,14 @@ function drawGlobe(){
   x.closePath();x.fillStyle="rgba(220,238,248,.55)";x.fill();
   x.strokeStyle="rgba(255,255,255,.75)";x.lineWidth=Math.max(.6,dpr*.55);x.stroke();
  }
-  /* night shading by inverse orthographic grid: exact solar zenith per cell */
-  const phi0=14*Math.PI/180,sl=sun.lat*Math.PI/180,so=sun.lon*Math.PI/180;
-  const step=Math.max(6,Math.round(7*dpr));
-  x.fillStyle="rgba(3,10,30,.55)";
-  for(let py=cy-R;py<cy+R;py+=step)for(let px=cx-R;px<cx+R;px+=step){
-   const nx=(px+step/2-cx)/R,ny=(cy-py-step/2)/R,rho2=nx*nx+ny*ny;
-   if(rho2>1)continue;
-   const rho=Math.sqrt(rho2),c=Math.asin(Math.min(1,rho));
-   const lat=rho<1e-6?phi0:Math.asin(Math.cos(c)*Math.sin(phi0)+ny*Math.sin(c)*Math.cos(phi0)/rho);
-   const lon=-rot*Math.PI/180+(rho<1e-6?0:Math.atan2(nx*Math.sin(c),
-    rho*Math.cos(phi0)*Math.cos(c)-ny*Math.sin(phi0)*Math.sin(c)));
-   const cosZ=Math.sin(lat)*Math.sin(sl)+Math.cos(lat)*Math.cos(sl)*Math.cos(lon-so);
-   if(cosZ<-0.02)x.fillRect(px,py,step,step);
-   else if(cosZ<0.05){x.save();x.fillStyle="rgba(232,182,76,.75)";x.fillRect(px,py,step,step);x.restore()}
-  }
+  /* smooth night side: dark disc offset away from the sun, soft terminator (no grid blocks) */
+  const[spx,spy,sz]=proj(sun.lon,sun.lat,cx,cy,R);
+  let dx=cx-spx,dy=cy-spy;const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;
+  const off=R*(0.55+0.75*Math.max(0,Math.min(1,(sz+1)/2)));
+  const ng=x.createRadialGradient(cx+dx*off,cy+dy*off,R*0.25,cx+dx*off,cy+dy*off,R*1.55);
+  ng.addColorStop(0,"rgba(2,8,26,.78)");ng.addColorStop(.62,"rgba(2,8,26,.55)");
+  ng.addColorStop(.82,"rgba(232,182,76,.20)");ng.addColorStop(1,"rgba(2,8,26,0)");
+  x.beginPath();x.arc(cx,cy,R,0,7);x.fillStyle=ng;x.fill();
   /* lit news points */
  for(const[name,la,lo]of litPlaces){const[px,py,z]=proj(lo,la,cx,cy,R);if(z<=0.05)continue;
   x.beginPath();x.arc(px,py,5*dpr,0,7);x.fillStyle="rgba(55,224,160,.35)";x.fill();
