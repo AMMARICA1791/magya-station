@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MAGYA STATION</title>
-<meta name="description" content="MAGYA STATION — live world monitor: news, markets, earthquakes, weather, your city and AI. Sponsored by Caminhos da Síria Restaurante, Foz do Iguaçu, Brasil.">
+<meta name="description" content="MAGYA STATION — live world monitor: news, markets, earthquakes, weather, your city and AI.">
 <style>
 :root{--bg:#03101f;--sky:#38b6e8;--gold:#e8b64c;--txt:#eef6fd;--mut:#9fc3dd;--card:rgba(8,32,56,.82);--line:rgba(93,185,232,.42)}
 *{box-sizing:border-box}html,body{overflow-x:hidden;max-width:100%}
@@ -28,12 +28,12 @@ h1{margin:0;font-size:clamp(16px,4.6vw,24px);letter-spacing:2px;color:var(--sky)
 #clocks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 4px 0;text-align:center}
 .clock{min-width:0}.clock b{display:block;font-size:clamp(13px,3.8vw,18px);line-height:1.15;color:var(--sky)}
 .clock span{font-size:10px;color:#cfe6f5;white-space:nowrap}
-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:5px 8px 6px;border-bottom:1px solid rgba(93,185,232,.25)}
-nav button{background:rgba(8,32,56,.55);color:var(--txt);border:1px solid var(--line);border-radius:11px;padding:5px 0;min-height:40px;cursor:pointer;display:flex;align-items:center;justify-content:center;min-width:0}
-nav button svg{width:21px;height:21px;fill:none;stroke:#cfe6f5;stroke-width:1.7}
+nav{display:grid;grid-template-columns:repeat(6,44px);justify-content:center;gap:6px;padding:4px 8px 5px;border-bottom:1px solid rgba(93,185,232,.25)}
+nav button{background:rgba(8,32,56,.55);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:2px 0;min-height:34px;height:34px;font-size:0;line-height:0;cursor:pointer;display:flex;align-items:center;justify-content:center;min-width:0}
+nav button svg{width:19px;height:19px;fill:none;stroke:#cfe6f5;stroke-width:1.7}
 nav button.on{border-color:var(--gold);color:var(--gold)}nav button.on svg{stroke:var(--gold)}
 #globeWrap{position:relative;display:grid;place-items:center;padding:4px 8px 0}
-canvas#globe{display:block;width:min(96vw,540px,calc(100dvh - 315px));aspect-ratio:1/1;height:auto;min-width:220px;cursor:pointer}
+canvas#globe{display:block;width:min(98vw,560px,calc(100dvh - 282px));aspect-ratio:1/1;height:auto;min-width:220px;cursor:pointer}
 #searchBtn{position:absolute;left:10px;top:8px;width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:rgba(8,32,56,.6);cursor:pointer;display:grid;place-items:center;z-index:3}
 #searchBtn svg{width:20px;height:20px;fill:none;stroke:var(--sky);stroke-width:2}
 #sheet{position:fixed;left:0;right:0;bottom:112px;max-height:62dvh;overflow:auto;background:rgba(4,20,38,.98);border-top:1.5px solid var(--gold);border-radius:18px 18px 0 0;padding:14px 16px 18px;z-index:6;display:none;width:min(100%,560px);margin-inline:auto}
@@ -106,13 +106,15 @@ const L=(navigator.language||"en").slice(0,2).toLowerCase();
 const lang=["ar","pt","es"].includes(L)?L:"en";
 document.documentElement.lang=lang;if(lang==="ar")document.documentElement.dir="rtl";
 const T={
-ar:{news:"الأخبار",markets:"الأسواق",quakes:"الزلازل",weather:"الطقس",location:"الموقع",ai:"AI",live:"Live",noLive:"لا عناوين عاجلة مؤكدة في آخر ساعتين",loading:"جارٍ جلب العناوين العاجلة…",tension:"مؤشر التوتر",low:"توتر منخفض",mid:"توتر متوسط",high:"توتر مرتفع",ad:"مساحة إعلانية",sponsor:"برعاية Caminhos da Síria Restaurante — Foz do Iguaçu",now:"الآن",min:"قبل {n} دقيقة",src:"المصادر",updated:"حُدّث",noNews:"لا عناوين موثقة في آخر ساعتين لهذا المكان.",detecting:"جارٍ تحديد مدينتك تلقائياً…",search:"بحث",searchPh:"ابحث عن بلد أو مدينة…",all:"الكل",syria:"سوريا",brazil:"البرازيل",sport:"رياضة",tech:"تقنية",economy:"اقتصاد",alerts:"تنبيهات",tensionWhy:"كيف حُسب؟ من عناوين المحطة نفسها في آخر ساعتين: كلمات الشدة وحداثة الخبر وتكراره عبر المصادر. لا زلازل ولا أسواق ولا طقس. تقدير داخلي للمحطة، ليس رقماً رسمياً.",clocks:["UTC","ساو باولو","دمشق","مكة","دبي"],refreshing:"جارٍ التحديث…",stale:"قيم محفوظة بتاريخها",yourCity:"مدينتك",close:"إغلاق"},
-pt:{news:"Notícias",markets:"Mercados",quakes:"Terremotos",weather:"Tempo",location:"Localização",ai:"AI",live:"Live",noLive:"Sem manchetes urgentes confirmadas nas últimas 2 horas",loading:"Buscando manchetes urgentes…",tension:"Índice de tensão",low:"Tensão baixa",mid:"Tensão média",high:"Tensão alta",ad:"Espaço publicitário",sponsor:"Patrocínio: Caminhos da Síria Restaurante — Foz do Iguaçu",now:"agora",min:"há {n} min",src:"Fontes",updated:"Atualizado",noNews:"Sem manchetes confirmadas nas últimas 2 horas para este lugar.",detecting:"Detectando sua cidade automaticamente…",search:"Buscar",searchPh:"Busque um país ou cidade…",all:"Tudo",syria:"Síria",brazil:"Brasil",sport:"Esporte",tech:"Tecnologia",economy:"Economia",alerts:"Alertas",tensionWhy:"Como é calculado? Das próprias manchetes da estação nas últimas 2 horas: palavras de gravidade, recência e repetição entre fontes. Sem terremotos, mercados ou tempo. Estimativa interna, não é número oficial.",clocks:["UTC","São Paulo","Damasco","Meca","Dubai"],refreshing:"Atualizando…",stale:"Valores salvos com data",yourCity:"Sua cidade",close:"Fechar"},
-en:{news:"News",markets:"Markets",quakes:"Earthquakes",weather:"Weather",location:"Location",ai:"AI",live:"Live",noLive:"No confirmed urgent headlines in the last 2 hours",loading:"Loading urgent headlines…",tension:"Tension index",low:"Low tension",mid:"Medium tension",high:"High tension",ad:"Advertising space",sponsor:"Sponsored by Caminhos da Síria Restaurante — Foz do Iguaçu",now:"now",min:"{n} min ago",src:"Sources",updated:"Updated",noNews:"No verified headlines in the last 2 hours for this place.",detecting:"Detecting your city automatically…",search:"Search",searchPh:"Search a country or city…",all:"All",syria:"Syria",brazil:"Brazil",sport:"Sport",tech:"Tech",economy:"Economy",alerts:"Alerts",tensionWhy:"How is it calculated? From the station's own headlines in the last 2 hours: severity words, recency and corroboration across sources. No earthquakes, markets or weather. An internal estimate, not an official figure.",clocks:["UTC","São Paulo","Damascus","Mecca","Dubai"],refreshing:"Refreshing…",stale:"Saved values with their date",yourCity:"Your city",close:"Close"},
-es:{news:"Noticias",markets:"Mercados",quakes:"Sismos",weather:"Clima",location:"Ubicación",ai:"AI",live:"Live",noLive:"Sin titulares urgentes confirmados en las últimas 2 horas",loading:"Cargando titulares urgentes…",tension:"Índice de tensión",low:"Tensión baja",mid:"Tensión media",high:"Tensión alta",ad:"Espacio publicitario",sponsor:"Patrocinado por Caminhos da Síria Restaurante — Foz do Iguaçu",now:"ahora",min:"hace {n} min",src:"Fuentes",updated:"Actualizado",noNews:"Sin titulares verificados en las últimas 2 horas para este lugar.",detecting:"Detectando tu ciudad automáticamente…",search:"Buscar",searchPh:"Busca un país o ciudad…",all:"Todo",syria:"Siria",brazil:"Brasil",sport:"Deporte",tech:"Tecnología",economy:"Economía",alerts:"Alertas",tensionWhy:"¿Cómo se calcula? De los propios titulares de la estación en las últimas 2 horas: palabras de gravedad, recencia y corroboración entre fuentes. Sin sismos, mercados ni clima. Estimación interna, no es cifra oficial.",clocks:["UTC","São Paulo","Damasco","La Meca","Dubái"],refreshing:"Actualizando…",stale:"Valores guardados con su fecha",yourCity:"Tu ciudad",close:"Cerrar"}
+ar:{news:"الأخبار",markets:"الأسواق",quakes:"الزلازل",weather:"الطقس",location:"الموقع",ai:"AI",live:"Live",noLive:"لا عناوين عاجلة مؤكدة في آخر ساعتين",loading:"جارٍ جلب العناوين العاجلة…",tension:"مؤشر التوتر",low:"توتر منخفض",mid:"توتر متوسط",high:"توتر مرتفع",now:"الآن",min:"قبل {n} دقيقة",src:"المصادر",updated:"حُدّث",noNews:"لا عناوين موثقة في آخر ساعتين لهذا المكان.",detecting:"جارٍ تحديد مدينتك تلقائياً…",search:"بحث",searchPh:"ابحث عن بلد أو مدينة…",all:"الكل",syria:"سوريا",brazil:"البرازيل",sport:"رياضة",tech:"تقنية",economy:"اقتصاد",alerts:"تنبيهات",tensionWhy:"كيف حُسب؟ من عناوين المحطة نفسها في آخر ساعتين: كلمات الشدة وحداثة الخبر وتكراره عبر المصادر. لا زلازل ولا أسواق ولا طقس. تقدير داخلي للمحطة، ليس رقماً رسمياً.",clocks:["UTC","ساو باولو","دمشق","مكة","دبي"],refreshing:"جارٍ التحديث…",stale:"قيم محفوظة بتاريخها",yourCity:"مدينتك",close:"إغلاق"},
+pt:{news:"Notícias",markets:"Mercados",quakes:"Terremotos",weather:"Tempo",location:"Localização",ai:"AI",live:"Live",noLive:"Sem manchetes urgentes confirmadas nas últimas 2 horas",loading:"Buscando manchetes urgentes…",tension:"Índice de tensão",low:"Tensão baixa",mid:"Tensão média",high:"Tensão alta",now:"agora",min:"há {n} min",src:"Fontes",updated:"Atualizado",noNews:"Sem manchetes confirmadas nas últimas 2 horas para este lugar.",detecting:"Detectando sua cidade automaticamente…",search:"Buscar",searchPh:"Busque um país ou cidade…",all:"Tudo",syria:"Síria",brazil:"Brasil",sport:"Esporte",tech:"Tecnologia",economy:"Economia",alerts:"Alertas",tensionWhy:"Como é calculado? Das próprias manchetes da estação nas últimas 2 horas: palavras de gravidade, recência e repetição entre fontes. Sem terremotos, mercados ou tempo. Estimativa interna, não é número oficial.",clocks:["UTC","São Paulo","Damasco","Meca","Dubai"],refreshing:"Atualizando…",stale:"Valores salvos com data",yourCity:"Sua cidade",close:"Fechar"},
+en:{news:"News",markets:"Markets",quakes:"Earthquakes",weather:"Weather",location:"Location",ai:"AI",live:"Live",noLive:"No confirmed urgent headlines in the last 2 hours",loading:"Loading urgent headlines…",tension:"Tension index",low:"Low tension",mid:"Medium tension",high:"High tension",now:"now",min:"{n} min ago",src:"Sources",updated:"Updated",noNews:"No verified headlines in the last 2 hours for this place.",detecting:"Detecting your city automatically…",search:"Search",searchPh:"Search a country or city…",all:"All",syria:"Syria",brazil:"Brazil",sport:"Sport",tech:"Tech",economy:"Economy",alerts:"Alerts",tensionWhy:"How is it calculated? From the station's own headlines in the last 2 hours: severity words, recency and corroboration across sources. No earthquakes, markets or weather. An internal estimate, not an official figure.",clocks:["UTC","São Paulo","Damascus","Mecca","Dubai"],refreshing:"Refreshing…",stale:"Saved values with their date",yourCity:"Your city",close:"Close"},
+es:{news:"Noticias",markets:"Mercados",quakes:"Sismos",weather:"Clima",location:"Ubicación",ai:"AI",live:"Live",noLive:"Sin titulares urgentes confirmados en las últimas 2 horas",loading:"Cargando titulares urgentes…",tension:"Índice de tensión",low:"Tensión baja",mid:"Tensión media",high:"Tensión alta",now:"ahora",min:"hace {n} min",src:"Fuentes",updated:"Actualizado",noNews:"Sin titulares verificados en las últimas 2 horas para este lugar.",detecting:"Detectando tu ciudad automáticamente…",search:"Buscar",searchPh:"Busca un país o ciudad…",all:"Todo",syria:"Siria",brazil:"Brasil",sport:"Deporte",tech:"Tecnología",economy:"Economía",alerts:"Alertas",tensionWhy:"¿Cómo se calcula? De los propios titulares de la estación en las últimas 2 horas: palabras de gravedad, recencia y corroboración entre fuentes. Sin sismos, mercados ni clima. Estimación interna, no es cifra oficial.",clocks:["UTC","São Paulo","Damasco","La Meca","Dubái"],refreshing:"Actualizando…",stale:"Valores guardados con su fecha",yourCity:"Tu ciudad",close:"Cerrar"}
 }[lang];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cacheGet=(k,ms)=>{try{const c=JSON.parse(localStorage.getItem(k)||"null");return c&&Date.now()-c.t<ms?c.v:null}catch(e){return null}};
+const cacheSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify({t:Date.now(),v}))}catch(e){}};
 const age=t=>{const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<2?T.now:T.min.replace("{n}",m)};
 const H2=2*3600e3;let MAXAGE=H2;
 async function jget(u,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||9000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
@@ -127,7 +129,7 @@ const TZS=["UTC","America/Sao_Paulo","Asia/Damascus","Asia/Riyadh","Asia/Dubai"]
 function clocks(){
  $("#clocks").innerHTML=TZS.map((tz,i)=>'<div class="clock"><b>'+new Intl.DateTimeFormat(lang,{hour:"2-digit",minute:"2-digit",timeZone:tz,hour12:false}).format(new Date())+"</b><span>"+esc(T.clocks[i])+"</span></div>").join("");
  const v=tensionVal,lab=v<34?T.low:v<67?T.mid:T.high;
- $("#tension").innerHTML='<span class="tTop"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38b6e8" stroke-width="1.8"><path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4"/></svg><span class="tLab">'+esc(T.tension)+'</span><b>'+v+'</b></span><span id="tBar" style="display:block"><span id="tFill" style="display:block;width:'+Math.max(2,v)+'%"></span></span><span class="tLow">'+esc(lab)+" · "+(v<34?"▼":v<67?"●":"▲")+"</span>";
+ $("#tension").innerHTML='<span class="tTop"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38b6e8" stroke-width="1.8"><path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4"/></svg><span class="tLab">'+esc(T.tension)+'</span><b>'+v+'</b></span><span id="tBar" style="display:block"><span id="tFill" style="display:block;width:'+Math.max(2,v)+'%"></span></span><span class="tLow">'+esc(lab)+" · "+(v<34?"▼":v<67?"—":"▲")+"</span>";
 }
 clocks();setInterval(clocks,20000);
 $("#tension").onclick=()=>openSheet(T.tension,"<p style='line-height:1.7'>"+esc(T.tensionWhy)+"</p>","MAGYA STATION");
@@ -288,50 +290,52 @@ async function renderNews(cat){
 }
 /* ---------- markets (expanded, signed, dated) ---------- */
 async function loadMarkets(){
- openSheet(T.markets,"…","CoinGecko · ExchangeRate · Yahoo Finance");
+ const cached=cacheGet("msMarkets_"+lang,30*60e3);
+ openSheet(T.markets,cached||"…","CoinGecko · ExchangeRate · Yahoo Finance");
  let tiles=[];const stamps=[];
  const coinTile=(n,price,ch,f)=>'<div class="tile">'+n+"<b>$"+price.toLocaleString("en-US",{maximumFractionDigits:f})+'</b>'+(isFinite(ch)?'<span class="'+(ch>=0?"up":"down")+'">'+(ch>=0?"+":"")+ch.toFixed(2)+"% 24h</span>":"")+"</div>";
- try{
-  const cg=await jget("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,pax-gold&vs_currencies=usd&include_24hr_change=true&include_last_updated_at=true",10000);
+ await Promise.allSettled([(async()=>{try{
+  const cg=await jget("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,pax-gold&vs_currencies=usd&include_24hr_change=true&include_last_updated_at=true",6000);
   let newest=0;
   for(const[id,n,f]of[["bitcoin","Bitcoin",0],["ethereum","Ethereum",0],["solana","Solana",2],["pax-gold","Gold (PAXG)",0]]){
    const d=cg[id];if(!d)continue;tiles.push(coinTile(n,d.usd,d.usd_24h_change,f));
    if(d.last_updated_at)newest=Math.max(newest,d.last_updated_at*1000);}
   if(newest)stamps.push(["CoinGecko",newest]);
  }catch(e){
-  try{const kr=await jget("https://api.kraken.com/0/public/Ticker?pair=XBTUSD,ETHUSD,SOLUSD",9000);
+  try{const kr=await jget("https://api.kraken.com/0/public/Ticker?pair=XBTUSD,ETHUSD,SOLUSD",6000);
    for(const[k,n,f]of[["XXBTZUSD","Bitcoin",0],["XETHZUSD","Ethereum",0],["SOLUSD","Solana",2]]){
     const d=kr.result&&kr.result[k];if(!d)continue;
     const price=+d.c[0],open=+d.o;tiles.push(coinTile(n,price,open?(price-open)/open*100:NaN,f));}
    stamps.push(["Kraken",Date.now()]);
   }catch(e2){}
- }
- try{
-  const fx=await jget("https://open.er-api.com/v6/latest/USD",9000);
+ }})(),(async()=>{try{
+  const fx=await jget("https://open.er-api.com/v6/latest/USD",6000);
   if(fx.time_last_update_unix)stamps.push(["ExchangeRate",fx.time_last_update_unix*1000]);
   for(const[c,n]of[["BRL","USD → BRL"],["PYG","USD → PYG"],["ARS","USD → ARS"],["EUR","USD → EUR"],["TRY","USD → TRY"]])
    if(fx.rates[c])tiles.push('<div class="tile">'+n+"<b>"+fx.rates[c].toLocaleString("en-US",{maximumFractionDigits:c==="PYG"?0:3})+"</b></div>");
  }catch(e){
-  try{const ff=await jget("https://api.frankfurter.app/latest?from=USD&to=BRL,EUR,TRY",9000);
+  try{const ff=await jget("https://api.frankfurter.app/latest?from=USD&to=BRL,EUR,TRY",6000);
    stamps.push(["Frankfurter",Date.parse(ff.date+"T00:00:00Z")]);
    for(const c of["BRL","EUR","TRY"])if(ff.rates[c])tiles.push('<div class="tile">USD → '+c+"<b>"+ff.rates[c].toLocaleString("en-US",{maximumFractionDigits:3})+"</b></div>");
   }catch(e2){}
- }
+ }})(),(async()=>{
  const idx=await Promise.allSettled([["^GSPC","S&P 500"],["^BVSP","Ibovespa"],["CL=F","Oil WTI"],["GC=F","Gold"]].map(async([sym,n])=>{
   const u="https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(sym)+"?range=1d&interval=15m";
-  let d;try{d=await jget("https://api.allorigins.win/raw?url="+encodeURIComponent(u),11000)}
-  catch(e){d=await jget("https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u),11000)}
+  const d=await Promise.any([jget("https://api.allorigins.win/raw?url="+encodeURIComponent(u),7000),
+   jget("https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u),7000)]);
   const mt=d.chart.result[0].meta,pr=mt.regularMarketPrice,pc=mt.chartPreviousClose||mt.previousClose,ch=(pr-pc)/pc*100;
   if(mt.regularMarketTime)stamps.push(["Yahoo "+n,mt.regularMarketTime*1000]);
   return '<div class="tile">'+n+"<b>"+pr.toLocaleString("en-US",{maximumFractionDigits:2})+'</b><span class="'+(ch>=0?"up":"down")+'">'+(ch>=0?"+":"")+ch.toFixed(2)+"%</span></div>";
  }));
- idx.forEach(r=>{if(r.status==="fulfilled")tiles.push(r.value)});
+ idx.forEach(r=>{if(r.status==="fulfilled")tiles.push(r.value)});})()]);
  if(openPanel!=="markets")return;
  const fmt=t=>new Date(t).toLocaleString(lang,{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
  const seen=new Set(),stampLines=stamps.filter(([n,t])=>isFinite(t)&&!seen.has(n)&&seen.add(n))
   .map(([n,t])=>esc(n)+": "+fmt(t)+(Date.now()-t>3*3600e3?" ("+esc(T.stale)+")":""));
  const oldest=stamps.length?Math.min(...stamps.map(x=>x[1]).filter(isFinite)):Date.now();
- openSheet(T.markets,tiles.length?'<div class="grid">'+tiles.join("")+'</div><p class="meta">'+stampLines.join(" · ")+"</p>":"<p>—</p>",
+ const mHtml=tiles.length?'<div class="grid">'+tiles.join("")+'</div><p class="meta">'+stampLines.join(" · ")+"</p>":"<p>—</p>";
+ if(tiles.length)cacheSet("msMarkets_"+lang,mHtml);
+ openSheet(T.markets,mHtml,
   "CoinGecko/Kraken · ExchangeRate/Frankfurter · Yahoo Finance",
   (Date.now()-oldest>3*3600e3?T.stale+" · ":"")+fmt(oldest));
 }
@@ -358,10 +362,11 @@ async function loadWeather(){
 }
 /* ---------- AI ---------- */
 async function loadAI(){
- openSheet("AI","…","Hacker News · Google News · TechCrunch");
+ const cachedAI=cacheGet("msAI_"+lang,30*60e3);
+ openSheet("AI",cachedAI||"…","Hacker News · Google News · TechCrunch");
  const q={ar:"الذكاء الاصطناعي",pt:"inteligência artificial",en:"artificial intelligence",es:"inteligencia artificial"}[lang];
  const [hn,gn]=await Promise.allSettled([
-  jget("https://hn.algolia.com/api/v1/search_by_date?query=AI&tags=story&hitsPerPage=30",9000),
+  jget("https://hn.algolia.com/api/v1/search_by_date?query=AI&tags=story&hitsPerPage=30",6000),
   rss(gq(q),lang)
  ]);
  let tc={status:"rejected"};
@@ -373,34 +378,38 @@ async function loadAI(){
  hs=merge([hs]).slice(0,15);
  if(!hs.length){try{hs=(await fetchNews([q],[],24)).slice(0,15)}catch(e){}}
  if(openPanel!=="ai")return;
- openSheet("AI",hs.length?await itemsHtml(hs):"<p>"+esc(T.noNews)+"</p>","Hacker News · Google News · TechCrunch");
+ const aiHtml=hs.length?await itemsHtml(hs):"<p>"+esc(T.noNews)+"</p>";
+ if(hs.length)cacheSet("msAI_"+lang,aiHtml);
+ if(openPanel==="ai")openSheet("AI",aiHtml,"Hacker News · Google News · TechCrunch");
 }
 /* ---------- location: auto city, no permission, triangle -> Foz ---------- */
 async function loadLocation(){
- openSheet(T.location,"<p>"+esc(T.detecting)+"</p>","ipwho.is · freeipapi · ipapi.co · Google News · Open-Meteo");
+ const cachedLoc=cacheGet("msLoc_"+lang,24*3600e3);
+ openSheet(T.location,cachedLoc||"<p>"+esc(T.detecting)+"</p>","ipwho.is · freeipapi · ipapi.co · Google News · Open-Meteo");
  const svc=[["https://get.geojs.io/v1/ip/geo.json",d=>({city:d.city,country:d.country,lat:+d.latitude,lon:+d.longitude})],
   ["https://ipwho.is/",d=>d.success===false?null:{city:d.city,country:d.country,lat:+d.latitude,lon:+d.longitude}],
   ["https://freeipapi.com/api/json",d=>({city:d.cityName,country:d.countryName,lat:+d.latitude,lon:+d.longitude})],
   ["https://ipapi.co/json/",d=>({city:d.city,country:d.country_name,lat:+d.latitude,lon:+d.longitude})]];
- const rs=await Promise.allSettled(svc.map(async([u,f])=>f(await jget(u,4500))));
- const pts=rs.filter(r=>r.status==="fulfilled"&&r.value&&isFinite(r.value.lat)&&r.value.city).map(r=>r.value);
  let city="Foz do Iguaçu",lat=-25.55,lon=-54.59,country="Brasil";
- if(pts.length){
-  const med=a=>{const v=[...a].sort((x,y)=>x-y);return v[Math.floor(v.length/2)]};
-  lat=med(pts.map(p=>p.lat));lon=med(pts.map(p=>p.lon));
-  const near=[...pts].sort((a,b)=>((a.lat-lat)**2+(a.lon-lon)**2)-((b.lat-lat)**2+(b.lon-lon)**2))[0];
-  city=near.city;country=near.country||"";
-  const tri=pts.some(p=>/santa terezinha|ciudad del este|puerto iguaz|foz do igua/i.test(p.city||""))||(lat>=-25.95&&lat<=-25.05&&lon>=-54.95&&lon<=-54.15);
+ try{
+  const first=await Promise.any(svc.map(async([u,f])=>{const v=f(await jget(u,3000));
+   if(!v||!v.city||!isFinite(v.lat))throw new Error("geo");return v}));
+  city=first.city;country=first.country||"";lat=first.lat;lon=first.lon;
+  const tri=/santa terezinha|ciudad del este|puerto iguaz|foz do igua/i.test(city)||(lat>=-25.95&&lat<=-25.05&&lon>=-54.95&&lon<=-54.15);
   if(tri){city="Foz do Iguaçu";lat=-25.55;lon=-54.59;country="Brasil"}
- }
- let news=[];
- try{news=await fetchNews([city],[])}catch(e){}
- if(!news.length){try{news=await fetchNews([city],[],24)}catch(e){}}
- if(news.length<3&&city==="Foz do Iguaçu"){try{const m=await fetchNews(["Foz do Iguaçu","Paraná"],[]);news=merge([news,m])}catch(e){}}
+ }catch(e){}
+ const queries=city==="Foz do Iguaçu"?["Foz do Iguaçu","Foz do Iguaçu Paraná",city+" "+country]:[city,city+" "+country];
+ const [newsR,wxR]=await Promise.allSettled([fetchNews(queries,[],24),wx(lat,lon)]);
+ let news=newsR.status==="fulfilled"?newsR.value:[];
+ if(news.length<3){try{const m=await fetchNews(queries,[],72);news=merge([news,m])}catch(e){}}
  let wxHtml="";
- try{const d=await wx(lat,lon);wxHtml='<div class="tile" style="margin-top:10px">'+esc(city)+"<b>"+Math.round(d.current.temperature_2m)+"°</b>"+esc(wxCond(d.current.weather_code))+" · "+Math.round(d.daily.temperature_2m_min[0])+"° / "+Math.round(d.daily.temperature_2m_max[0])+"°</div>"}catch(e){}
+ if(wxR.status==="fulfilled"){const d=wxR.value;
+  wxHtml='<div class="tile" style="margin-top:10px">'+esc(city)+"<b>"+Math.round(d.current.temperature_2m)+"°</b>"+esc(wxCond(d.current.weather_code))+" · "+Math.round(d.daily.temperature_2m_min[0])+"° / "+Math.round(d.daily.temperature_2m_max[0])+"°</div>"}
  if(openPanel!=="location")return;
- openSheet(T.location,"<h3 style='margin:2px 0 6px'>"+esc(T.yourCity)+": "+esc(city)+(country?" · "+esc(country):"")+"</h3>"+(news.length?await itemsHtml(news.slice(0,8)):"<p>"+esc(T.noNews)+"</p>")+wxHtml,"ipwho.is · freeipapi · ipapi.co · Google News · Open-Meteo");
+ const locHtml="<h3 style='margin:2px 0 6px'>"+esc(T.yourCity)+": "+esc(city)+(country?" · "+esc(country):"")+"</h3>"+
+  (news.length?await itemsHtml(news.slice(0,8)):"<p>"+esc(T.noNews)+"</p>")+wxHtml;
+ cacheSet("msLoc_"+lang,locHtml);
+ openSheet(T.location,locHtml,"ipwho.is · freeipapi · ipapi.co · Google News · Open-Meteo");
 }
 /* ---------- country / city search ---------- */
 const ALIAS={syria:["Syria","سوريا","Síria"],سوريا:["Syria","سوريا","Síria"],síria:["Syria","سوريا","Síria"],siria:["Syria","سوريا","Síria"]};
@@ -465,9 +474,10 @@ function drawGlobe(){
   const[spx,spy,sz]=proj(sun.lon,sun.lat,cx,cy,R);
   let dx=cx-spx,dy=cy-spy;const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;
   const off=R*(0.55+0.75*Math.max(0,Math.min(1,(sz+1)/2)));
-  const ng=x.createRadialGradient(cx+dx*off,cy+dy*off,R*0.25,cx+dx*off,cy+dy*off,R*1.55);
-  ng.addColorStop(0,"rgba(2,8,26,.78)");ng.addColorStop(.62,"rgba(2,8,26,.55)");
-  ng.addColorStop(.82,"rgba(232,182,76,.20)");ng.addColorStop(1,"rgba(2,8,26,0)");
+  const ng=x.createLinearGradient(cx-dx*R,cy-dy*R,cx+dx*R,cy+dy*R);
+  ng.addColorStop(0,"rgba(2,8,26,0)");ng.addColorStop(.42,"rgba(2,8,26,0)");
+  ng.addColorStop(.58,"rgba(2,8,26,.38)");ng.addColorStop(.78,"rgba(2,8,26,.68)");
+  ng.addColorStop(1,"rgba(2,8,26,.82)");
   x.beginPath();x.arc(cx,cy,R,0,7);x.fillStyle=ng;x.fill();
   /* lit news points */
  for(const[name,la,lo]of litPlaces){const[px,py,z]=proj(lo,la,cx,cy,R);if(z<=0.05)continue;
