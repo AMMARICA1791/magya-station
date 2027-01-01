@@ -233,15 +233,22 @@ function merge(lists){
  for(const l of lists)for(const h of l){const k=h.title.toLowerCase().replace(/[^\p{L}\p{N} ]/gu,"").slice(0,55);if(!seen.has(k)){seen.add(k);out.push(h)}}
  return out.sort((a,b)=>b.t-a.t);
 }
-async function fetchNews(queries,extraFeeds,hours,locLang){
+async function fetchNews(queries,extraFeeds,hours,locLang,deadlineMs){
  const maxAge=hours?hours*3600e3:MAXAGE;
  const fl=locLang||lang;
+ const t0=Date.now(),parts=[];
  const jobs=[...queries.map(q=>["https://news.google.com/rss/search?q="+encodeURIComponent(q+" when:"+(hours||2)+"h")+"&"+GNLOC[fl],fl]),...(extraFeeds||[])];
- const settled=await Promise.allSettled(jobs.map(([f,l,src])=>rss(f,l,maxAge,src)));
- let hs=merge(settled.filter(r=>r.status==="fulfilled").map(r=>r.value));
- if(!hs.length&&queries.length){try{hs=await Promise.race([gdelt(queries[0],maxAge),new Promise(r=>setTimeout(()=>r([]),6000))])}catch(e){}}
- if(!hs.length&&(hours||2)<24)return fetchNews(queries,extraFeeds,24,locLang);
- if(!hs.length&&(hours||2)<72)return fetchNews(queries,extraFeeds,72,locLang);
+ const all=Promise.allSettled(jobs.map(([f,l,src])=>rss(f,l,maxAge,src).then(v=>{parts.push(v);return v})));
+ /* With a deadline (Location), whatever arrived by then wins: one slow proxy
+    must not hold the whole panel hostage. */
+ if(deadlineMs)await Promise.race([all,new Promise(r=>setTimeout(r,deadlineMs))]);
+ else await all;
+ let hs=merge(parts);
+ if(!hs.length&&queries.length){
+  const remain=deadlineMs?deadlineMs-(Date.now()-t0):6000;
+  if(remain>400){try{hs=await Promise.race([gdelt(queries[0],maxAge),new Promise(r=>setTimeout(()=>r([]),Math.min(6000,remain)))])}catch(e){}}}
+ if(!hs.length&&(hours||2)<24)return fetchNews(queries,extraFeeds,24,locLang,deadlineMs);
+ if(!hs.length&&(hours||2)<72)return fetchNews(queries,extraFeeds,72,locLang,deadlineMs);
  return hs;
 }
 const URG=/عاجل|قصف|انفجار|هجوم|قتلى|حرب|زلزال|إعصار|فيضان|breaking|attack|explosion|killed|war|earthquake|hurricane|flood|ataque|explosão|mortos|guerra|terremoto|inundação|ataque|explosión|muertos|terremoto/i;
@@ -475,9 +482,9 @@ async function loadLocation(){
   const showNews=async news=>{
    if(!alive()||loc.city!==forCity||!news.length)return;
    newsHtml=rawItems(news);render(); /* headlines now, translation after */
-   const tr=await withDeadline(itemsHtml(news),10000,null);
-   if(tr&&alive()&&loc.city===forCity){newsHtml=tr;render()}
-   cacheSet("msLocData_"+lang,{city:forCity,newsHtml,wxHtml});
+   cacheSet("msLocData_"+lang,{city:forCity,newsHtml,wxHtml}); /* raw cached at once: reopening never restarts from "…" */
+   withDeadline(itemsHtml(news),10000,null).then(tr=>{
+    if(tr&&alive()&&loc.city===forCity){newsHtml=tr;render();cacheSet("msLocData_"+lang,{city:forCity,newsHtml,wxHtml})}});
   };
   (async()=>{
    /* Small Brazilian cities are rarely indexed in the device-language Google News
@@ -490,32 +497,33 @@ async function loadLocation(){
       specifically — verified RSS feeds + Google News site: for the blocked /
       feedless ones; ANBA added on Arabic devices. */
    const fozFeeds=isFoz?(lang==="ar"?[...FOZ_FEEDS,["https://anba.com.br/feed/","pt","ANBA"]]:FOZ_FEEDS):[];
-   let n=(await fetchNews(isFoz?FOZ_SITE_Q:locQueries(loc),fozFeeds,72,fl)).slice(0,10);
+   /* Hard deadlines: local <=4.5s, then one combined state/country fallback
+      <=3s. The panel can never sit on "…" past ~7.5s, reopened or not. */
+   let n=(await fetchNews(isFoz?FOZ_SITE_Q:locQueries(loc),fozFeeds,72,fl,4500)).slice(0,10);
    await showNews(n);
-   if(n.length<3){
-    const wide=await fetchNews([...locQueries(loc),loc.region,loc.country].filter(Boolean),[],168,fl);
-    n=merge([n,wide]).slice(0,8);
-    if(n.length)await showNews(n);
-   }
    if(n.length<3){
     /* Guaranteed fallback: state/country general news, clearly labelled. */
     const region=loc.region||(isBR?"Paraná":""),country=loc.country||(isBR?"Brasil":"");
-    const fbQ=[region,country,isBR?"Brasil notícias":country+" news"].filter(Boolean);
+    const fbQ=[...locQueries(loc),region,country,isBR?"Brasil notícias":country+" news"].filter(Boolean);
     const fbFeeds=isBR?[[BBC.pt[0],"pt"],[DW.pt,"pt"]]:[[BBC[lang][0],lang],[DW[lang],lang]];
-    let fb=merge([n,await fetchNews(fbQ,fbFeeds,168,fl)]).slice(0,8);
+    let fb=merge([n,await fetchNews([...new Set(fbQ)],fbFeeds,168,fl,3000)]).slice(0,8);
     if(fb.length>n.length&&alive()&&loc.city===forCity){
      const head="<h3 style='margin:8px 0 6px'>"+esc(T.regionNews.replace("{r}",region||country).replace("{c}",country))+"</h3>";
      newsHtml=head+rawItems(fb);render();
-     const tr=await withDeadline(itemsHtml(fb),10000,null);
-     if(tr&&alive()&&loc.city===forCity){newsHtml=head+tr;render()}
      cacheSet("msLocData_"+lang,{city:forCity,newsHtml,wxHtml});
+     withDeadline(itemsHtml(fb),10000,null).then(tr=>{
+      if(tr&&alive()&&loc.city===forCity){newsHtml=head+tr;render();cacheSet("msLocData_"+lang,{city:forCity,newsHtml,wxHtml})}});
      n=fb;
     }
    }
    if(!n.length&&alive()&&loc.city===forCity&&(!cached||cached.city!==forCity)){
-    /* Last resort: station headlines already loaded; never a 2-hour empty message here. */
-    if(headlines.length){newsHtml=rawItems(headlines.slice(0,8));render()}
-    else{newsHtml="<p>"+esc(T.locLoading)+"</p>";render()}
+    /* Last resort: station headlines (fetch briefly if none yet); never "…",
+       never a 2-hour empty message here. */
+    if(!headlines.length)await withDeadline(loadNews(true),3000,null);
+    if(alive()&&loc.city===forCity){
+     newsHtml=headlines.length?rawItems(headlines.slice(0,8)):"<p>"+esc(T.locLoading)+"</p>";
+     render();if(headlines.length)cacheSet("msLocData_"+lang,{city:forCity,newsHtml,wxHtml});
+    }
    }
   })().catch(()=>{});
   wxP.then(d=>{
@@ -651,9 +659,12 @@ function drawGlobe(ts){
 /* drag in all directions (rotate + tilt), pinch zoom, tap a lit point for its local news */
 (function(){
  const c=$("#globe"),pointers=new Map();
- let startX=0,startY=0,moved=0,startT=0,pinchD=0;
- c.addEventListener("pointerdown",e=>{pointers.set(e.pointerId,[e.clientX,e.clientY]);
-  dragging=true;moved=0;startX=e.clientX;startY=e.clientY;startT=Date.now();vel=0;tiltVel=0;
+ let startX=0,startY=0,moved=0,maxDisp=0,startT=0,pinchD=0,multiTouch=false;
+ c.addEventListener("pointerdown",e=>{
+  if(!pointers.size){moved=0;maxDisp=0;startX=e.clientX;startY=e.clientY;startT=Date.now();multiTouch=false}
+  else multiTouch=true; /* a second finger kills any tap for this gesture */
+  pointers.set(e.pointerId,[e.clientX,e.clientY]);
+  dragging=true;vel=0;tiltVel=0;
   try{c.setPointerCapture(e.pointerId)}catch(err){}});
  c.addEventListener("pointermove",e=>{
   if(!pointers.has(e.pointerId))return;
@@ -665,12 +676,16 @@ function drawGlobe(ts){
    pinchD=d;moved=99;return}
   const dx=e.clientX-ox,dy=e.clientY-oy;
   moved+=Math.abs(dx)+Math.abs(dy);
+  maxDisp=Math.max(maxDisp,Math.hypot(e.clientX-startX,e.clientY-startY));
   rot=(rot+dx*0.32)%360;
   tilt=Math.max(-62,Math.min(62,tilt+dy*0.22));
   vel=dx*0.32;tiltVel=dy*0.22;
  });
  const end=e=>{
-  const wasTap=pointers.size===1&&moved<7&&Date.now()-startT<450;
+  /* Clean tap only: single finger throughout, displacement AND path under the
+     threshold, quick, and a real pointerup (cancel never taps). A drag past
+     the threshold rotates and opens nothing on release. */
+  const wasTap=e.type==="pointerup"&&!multiTouch&&pointers.size===1&&maxDisp<8&&moved<12&&Date.now()-startT<450;
   pointers.delete(e.pointerId);pinchD=0;
   if(!pointers.size){dragging=false;lastDragEnd=Date.now()}
   if(wasTap){
