@@ -220,7 +220,7 @@ async function rssOnce(feed,fl,maxAge){
 let rssActive=0;const rssQueue=[];
 function rssSlot(){return new Promise(res=>{const go=()=>{if(rssActive<3){rssActive++;res()}else rssQueue.push(go)};go()})}
 function rssDone(){rssActive--;const n=rssQueue.shift();if(n)n()}
-function rss(feed,fl,maxAge,srcName){
+function rss(feed,fl,maxAge,srcName,timeoutMs){
  const key=feed+"|"+fl+"|"+(maxAge||MAXAGE),hit=feedCache.get(key);
  const named=hs=>srcName?hs.map(h=>({...h,src:srcName})):hs;
  if(hit&&Date.now()-hit.at<8*60e3)return Promise.resolve(named(hit.hs));
@@ -228,7 +228,7 @@ function rss(feed,fl,maxAge,srcName){
  const work=rssSlot().then(()=>rssOnce(feed,fl,maxAge)).then(hs=>{rssDone();
   if(hs.length){feedCache.set(key,{at:Date.now(),hs});cacheSet("msFeed_"+key,hs.slice(0,20));return named(hs)}
   return stale&&stale.length?named(stale):[]}).catch(()=>{rssDone();return stale&&stale.length?named(stale):[]});
- return Promise.race([work,new Promise(r=>setTimeout(()=>r(stale&&stale.length?named(stale):[]),9000))]);
+ return Promise.race([work,new Promise(r=>setTimeout(()=>r(stale&&stale.length?named(stale):[]),timeoutMs||9000))]);
 }
 async function gdelt(q,maxAge){
  const u="https://api.gdeltproject.org/api/v2/doc/doc?query="+encodeURIComponent(q)+
@@ -245,12 +245,12 @@ function merge(lists){
  for(const l of lists)for(const h of l){const k=h.title.toLowerCase().replace(/[^\p{L}\p{N} ]/gu,"").slice(0,55);if(!seen.has(k)){seen.add(k);out.push(h)}}
  return out.sort((a,b)=>b.t-a.t);
 }
-async function fetchNews(queries,extraFeeds,hours,locLang,deadlineMs){
+async function fetchNews(queries,extraFeeds,hours,locLang,deadlineMs,onPartial){
  const maxAge=hours?hours*3600e3:MAXAGE;
  const fl=locLang||lang;
  const t0=Date.now(),parts=[],budget=deadlineMs||9000;
  const jobs=[...queries.map(q=>["https://news.google.com/rss/search?q="+encodeURIComponent(q+" when:"+(hours||2)+"h")+"&"+GNLOC[fl],fl]),...(extraFeeds||[])];
- const all=Promise.allSettled(jobs.map(([f,l,src])=>rss(f,l,maxAge,src).then(v=>{parts.push(v);return v})));
+ const all=Promise.allSettled(jobs.map(([f,l,src])=>rss(f,l,maxAge,src,Math.max(1500,budget-300)).then(v=>{parts.push(v);if(onPartial)try{onPartial(merge(parts))}catch(e){}return v})));
  /* With a deadline (Location), whatever arrived by then wins: one slow proxy
     must not hold the whole panel hostage. */
  await Promise.race([all,new Promise(r=>setTimeout(r,budget))]);
@@ -347,9 +347,13 @@ async function renderNews(cat,fromRefresh){
   if(!headlines.length||Date.now()-newsFetchedAt>5*60e3){await loadNews(true);if(!alive())return}
   hs=rankNews(headlines);
  }else{
-  const variants={syria:["سوريا عاجل","Syria breaking","دمشق"],brazil:["Brasil notícias urgentes","Brazil breaking"],sport:[CATS.sport[lang]],tech:[CATS.tech[lang]],economy:[CATS.economy[lang]]}[cat];
-  const feeds=cat==="syria"?WORLD_FEEDS.ar:cat==="brazil"?WORLD_FEEDS.pt:[];
-  try{hs=await fetchNews(variants,feeds,24,cat==="brazil"?"pt":lang,6500)}catch(e){hs=[]}
+  const variants={syria:["سوريا","دمشق"],brazil:["Brasil notícias urgentes","Brazil breaking"],sport:[CATS.sport[lang]],tech:[CATS.tech[lang]],economy:[CATS.economy[lang]]}[cat];
+  const feeds=cat==="syria"?WORLD_FEEDS.ar.slice(0,2):cat==="brazil"?WORLD_FEEDS.pt:[];
+  const paintPartial=part=>{if(!alive())return;let ph=part;
+   if(cat==="syria")ph=ph.filter(h=>/سوريا|دمشق|syria|damascus|síria|siria|حلب|إدلب|aleppo|idlib/i.test(h.title));
+   ph=rankNews(ph);const b=$("#newsBody");
+   if(ph.length&&b){b.innerHTML=rawItems(ph.slice(0,15));cacheSet("msCat_"+cat+"_"+lang,b.innerHTML)}};
+  try{hs=await fetchNews(variants,feeds,cat==="syria"?72:24,cat==="brazil"?"pt":lang,12000,paintPartial)}catch(e){hs=[]}
   if(cat==="syria")hs=hs.filter(h=>/سوريا|دمشق|syria|damascus|síria|siria|حلب|إدلب|aleppo|idlib/i.test(h.title));
   hs=rankNews(hs);
   if(!hs.length&&cachedCat)return; /* keep cached category content, never bounce to All */
@@ -361,7 +365,7 @@ async function renderNews(cat,fromRefresh){
   cacheSet("msCat_"+cat+"_"+lang,body.innerHTML);
   withDeadline(itemsHtml(hs.slice(0,15)),9000,null).then(tr=>{
    if(tr&&alive()){$("#newsBody").innerHTML=tr;cacheSet("msCat_"+cat+"_"+lang,tr)}});
- }else if(!cachedCat)body.innerHTML="<p>"+esc(T.loading)+"</p>";
+ }else if(!cachedCat){body.innerHTML="<p>"+esc(T.loading)+"</p>";setTimeout(()=>{if(alive()&&!$("#newsBody .item"))renderNews(cat)},4000)}
 }
 /* ---------- markets (expanded, signed, dated) ---------- */
 async function loadMarkets(){
