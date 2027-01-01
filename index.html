@@ -382,33 +382,57 @@ async function loadAI(){
  if(hs.length)cacheSet("msAI_"+lang,aiHtml);
  if(openPanel==="ai")openSheet("AI",aiHtml,"Hacker News · Google News · TechCrunch");
 }
-/* ---------- location: auto city, no permission, triangle -> Foz ---------- */
+/* ---------- location: auto city, no permission, triangle -> Foz ----------
+   Hard rule: "detecting" never stays >5s. City (detected or fallback) renders
+   immediately; news/weather fill in afterwards under their own deadlines. */
+const TZ_FALLBACK={"Asia/Damascus":["Damascus","Syria",33.51,36.29],"Asia/Riyadh":["Mecca","Saudi Arabia",21.42,39.82],
+ "Asia/Dubai":["Dubai","UAE",25.2,55.27],"Asia/Beirut":["Beirut","Lebanon",33.89,35.5],
+ "America/Asuncion":["Asunción","Paraguay",-25.26,-57.58],"America/Argentina/Buenos_Aires":["Buenos Aires","Argentina",-34.6,-58.38],
+ "Europe/London":["London","UK",51.5,-0.13],"Europe/Paris":["Paris","France",48.85,2.35],
+ "Europe/Madrid":["Madrid","Spain",40.42,-3.7],"Europe/Lisbon":["Lisbon","Portugal",38.72,-9.14]};
+function locFallback(){
+ let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}
+ const f=TZ_FALLBACK[tz];
+ if(f)return{city:f[0],country:f[1],lat:f[2],lon:f[3]};
+ /* America/Sao_Paulo and everything else: Foz do Iguaçu (never name the timezone city) */
+ return{city:"Foz do Iguaçu",country:"Brasil",lat:-25.55,lon:-54.59};
+}
+const withDeadline=(p,ms,fallback)=>Promise.race([Promise.resolve(p).catch(()=>fallback),
+ new Promise(r=>setTimeout(()=>r(fallback),ms))]);
+let locGen=0;
 async function loadLocation(){
+ const gen=++locGen;
  const cachedLoc=cacheGet("msLoc_"+lang,24*3600e3);
  openSheet(T.location,cachedLoc||"<p>"+esc(T.detecting)+"</p>","ipwho.is · freeipapi · ipapi.co · Google News · Open-Meteo");
  const svc=[["https://get.geojs.io/v1/ip/geo.json",d=>({city:d.city,country:d.country,lat:+d.latitude,lon:+d.longitude})],
   ["https://ipwho.is/",d=>d.success===false?null:{city:d.city,country:d.country,lat:+d.latitude,lon:+d.longitude}],
   ["https://freeipapi.com/api/json",d=>({city:d.cityName,country:d.countryName,lat:+d.latitude,lon:+d.longitude})],
   ["https://ipapi.co/json/",d=>({city:d.city,country:d.country_name,lat:+d.latitude,lon:+d.longitude})]];
- let city="Foz do Iguaçu",lat=-25.55,lon=-54.59,country="Brasil";
- try{
-  const first=await Promise.any(svc.map(async([u,f])=>{const v=f(await jget(u,3000));
-   if(!v||!v.city||!isFinite(v.lat))throw new Error("geo");return v}));
-  city=first.city;country=first.country||"";lat=first.lat;lon=first.lon;
-  const tri=/santa terezinha|ciudad del este|puerto iguaz|foz do igua/i.test(city)||(lat>=-25.95&&lat<=-25.05&&lon>=-54.95&&lon<=-54.15);
-  if(tri){city="Foz do Iguaçu";lat=-25.55;lon=-54.59;country="Brasil"}
- }catch(e){}
+ const detected=Promise.any(svc.map(async([u,f])=>{const v=f(await jget(u,3000));
+   if(!v||!v.city||!isFinite(v.lat)||!isFinite(v.lon))throw new Error("geo");return v})).catch(()=>null);
+ /* 5s hard deadline: detected city or guaranteed fallback, never stuck */
+ let loc=await withDeadline(detected,5000,null)||locFallback();
+ let{city,country,lat,lon}=loc;country=country||"";
+ const tri=/santa terezinha|ciudad del este|puerto iguaz|foz do igua/i.test(city)||(lat>=-25.95&&lat<=-25.05&&lon>=-54.95&&lon<=-54.15);
+ if(tri){city="Foz do Iguaçu";lat=-25.55;lon=-54.59;country="Brasil"}
+ if(openPanel!=="location"||gen!==locGen)return;
+ const head="<h3 style='margin:2px 0 6px'>"+esc(T.yourCity)+": "+esc(city)+(country?" · "+esc(country):"")+"</h3>";
+ /* render city NOW; news/weather arrive after, each with its own deadline */
+ openSheet(T.location,head+"<p>…</p>","ipwho.is · freeipapi · ipapi.co · Google News · Open-Meteo");
  const queries=city==="Foz do Iguaçu"?["Foz do Iguaçu","Foz do Iguaçu Paraná",city+" "+country]:[city,city+" "+country];
- const [newsR,wxR]=await Promise.allSettled([fetchNews(queries,[],24),wx(lat,lon)]);
- let news=newsR.status==="fulfilled"?newsR.value:[];
- if(news.length<3){try{const m=await fetchNews(queries,[],72);news=merge([news,m])}catch(e){}}
+ const newsP=(async()=>{let n=await withDeadline(fetchNews(queries,[],24),7000,[]);
+   if(n.length<3){const m=await withDeadline(fetchNews(queries,[],72),5000,[]);n=merge([n,m])}
+   return n.slice(0,8)})();
+ const wxP=withDeadline(wx(lat,lon),5000,null);
+ const[news,wxD]=await Promise.all([newsP,wxP]);
  let wxHtml="";
- if(wxR.status==="fulfilled"){const d=wxR.value;
-  wxHtml='<div class="tile" style="margin-top:10px">'+esc(city)+"<b>"+Math.round(d.current.temperature_2m)+"°</b>"+esc(wxCond(d.current.weather_code))+" · "+Math.round(d.daily.temperature_2m_min[0])+"° / "+Math.round(d.daily.temperature_2m_max[0])+"°</div>"}
- if(openPanel!=="location")return;
- const locHtml="<h3 style='margin:2px 0 6px'>"+esc(T.yourCity)+": "+esc(city)+(country?" · "+esc(country):"")+"</h3>"+
-  (news.length?await itemsHtml(news.slice(0,8)):"<p>"+esc(T.noNews)+"</p>")+wxHtml;
- cacheSet("msLoc_"+lang,locHtml);
+ if(wxD&&wxD.current){wxHtml='<div class="tile" style="margin-top:10px">'+esc(city)+"<b>"+Math.round(wxD.current.temperature_2m)+"°</b>"+esc(wxCond(wxD.current.weather_code))+" · "+Math.round(wxD.daily.temperature_2m_min[0])+"° / "+Math.round(wxD.daily.temperature_2m_max[0])+"°</div>"}
+ const newsHtml=news.length?await withDeadline(itemsHtml(news),6000,
+   news.map(h=>'<div class="item"><a href="'+esc(h.url)+'" target="_blank" rel="noopener">'+esc(h.title)+'</a><div class="meta">'+esc(h.src)+" · "+age(h.t)+"</div></div>").join(""))
+  :"<p>"+esc(T.noNews)+"</p>";
+ if(openPanel!=="location"||gen!==locGen)return;
+ const locHtml=head+newsHtml+wxHtml;
+ if(news.length||wxHtml)cacheSet("msLoc_"+lang,locHtml);
  openSheet(T.location,locHtml,"ipwho.is · freeipapi · ipapi.co · Google News · Open-Meteo");
 }
 /* ---------- country / city search ---------- */
