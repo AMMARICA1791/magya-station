@@ -329,17 +329,18 @@ async function loadNews(skipRender){
  if(openPanel==="news"&&!skipRender&&newsCat==="all")renderNews("all",true);
 }
 const CATS={all:null,syria:{ar:"سوريا",pt:"Síria",en:"Syria",es:"Siria"},brazil:{ar:"البرازيل",pt:"Brasil",en:"Brazil",es:"Brasil"},sport:{ar:"رياضة كرة القدم",pt:"futebol esporte",en:"football sport",es:"fútbol deporte"},tech:{ar:"تقنية",pt:"tecnologia",en:"technology",es:"tecnología"},economy:{ar:"اقتصاد أسواق",pt:"economia mercados",en:"economy markets",es:"economía mercados"}};
-let newsCat="all",newsGen=0;
+let newsCat="all",newsGen=0;try{const sc=sessionStorage.getItem("msNewsCat");if(sc&&CATS[sc])newsCat=sc}catch(e){}
 const SYRIA_RE=/سوريا|سوري|دمشق|حلب|إدلب|حمص|حماة|اللاذقية|طرطوس|درعا|الحسكة|الرقة|دير الزور|القامشلي|syria|syrian|damascus|aleppo|idlib|homs|hama|latakia|tartus|daraa|hasakah|raqqa|deir ez|qamishli|síria|siria|damasco/i;
 const syriaOnly=hs=>hs.filter(h=>SYRIA_RE.test(h.title));
 async function renderNews(cat,fromRefresh){
  /* Category persists: background loadNews refresh must never bounce the
     visitor from Syria back to All (the bug MAGYA hit). Generation token
     drops stale async renders when chips are tapped quickly. */
- newsCat=cat;const gen=++newsGen;
+ newsCat=cat;try{sessionStorage.setItem("msNewsCat",cat)}catch(e){}const gen=++newsGen;
  const chips=Object.keys(CATS).map(k=>'<button data-c="'+k+'" class="'+(k===cat?"on":"")+'">'+esc(T[k])+"</button>").join("");
  const alertHtml=quakeAlerts.length?'<div class="alertBox"><b>'+esc(T.alerts)+":</b> "+quakeAlerts.map(esc).join(" · ")+"</div>":"";
- const cachedCat=cacheGet("msCat2_"+cat+"_"+lang,24*3600e3);
+ let cachedCat=cacheGet("msCat3_"+cat+"_"+lang,24*3600e3);
+ if(cat==="syria"&&cachedCat&&!SYRIA_RE.test(cachedCat))cachedCat=null; /* poisoned generic cache from older builds must never paint under Syria */
  const initial=cat==="all"&&headlines.length?rawItems(rankNews(headlines).slice(0,15)):cachedCat||"…";
  openSheet(T.news,'<div class="chips">'+chips+'</div>'+alertHtml+'<div id="newsBody">'+initial+"</div>",NEWS_SRC);
  document.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>renderNews(b.dataset.c));
@@ -354,7 +355,7 @@ async function renderNews(cat,fromRefresh){
   const paintPartial=part=>{if(!alive())return;let ph=part;
    if(cat==="syria")ph=ph.filter(h=>SYRIA_RE.test(h.title));
    ph=rankNews(ph);const b=$("#newsBody");
-   if(ph.length&&b){b.innerHTML=rawItems(ph.slice(0,15));cacheSet("msCat2_"+cat+"_"+lang,b.innerHTML)}};
+   if(ph.length&&b){b.innerHTML=rawItems(ph.slice(0,15));cacheSet("msCat3_"+cat+"_"+lang,b.innerHTML)}};
   try{hs=await fetchNews(variants,feeds,cat==="syria"?72:24,cat==="brazil"?"pt":lang,12000,paintPartial)}catch(e){hs=[]}
   if(cat==="syria")hs=hs.filter(h=>SYRIA_RE.test(h.title));
   hs=rankNews(hs);
@@ -363,9 +364,9 @@ async function renderNews(cat,fromRefresh){
  if(!alive())return;
  const body=$("#newsBody");if(!body)return;
  if(hs.length){body.innerHTML=rawItems(hs.slice(0,15));
-  cacheSet("msCat2_"+cat+"_"+lang,body.innerHTML);
+  cacheSet("msCat3_"+cat+"_"+lang,body.innerHTML);
   withDeadline(itemsHtml(hs.slice(0,15)),9000,null).then(tr=>{
-   if(tr&&alive()){$("#newsBody").innerHTML=tr;cacheSet("msCat2_"+cat+"_"+lang,tr)}});
+   if(tr&&alive()){$("#newsBody").innerHTML=tr;cacheSet("msCat3_"+cat+"_"+lang,tr)}});
  }else if(!cachedCat){body.innerHTML="<p>"+esc(T.loading)+"</p>";setTimeout(()=>{if(alive()&&!$("#newsBody .item"))renderNews(cat)},4000)}
 }
 /* ---------- markets (expanded, signed, dated) ---------- */
@@ -534,8 +535,12 @@ async function loadLocation(){
  const gen=++locGen,alive=()=>openPanel==="location"&&gen===locGen;
  let stored=null;try{stored=JSON.parse(localStorage.getItem("msLocCity")||"null")}catch(e){}
  let loc=locNorm(stored&&stored.city?stored:locFallback());
- const cached=cacheGet("msLocData_"+lang,24*3600e3);
- let newsHtml=cached&&cached.city===loc.city?cached.newsHtml:"<p>"+esc(T.locLoading)+"</p>";
+ const cached=cacheGet("msLocData2_"+lang,24*3600e3);
+ const locTerms=[loc.city,loc.region,loc.country].filter(Boolean).map(x=>x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""));
+ const locRelevant=h=>{const t=(h.title+" "+h.src).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  return locTerms.some(w=>w.length>2&&t.includes(w))||/h2foz|gdia|radiocultura|clickfoz|100fronteiras|portaldacidade|tribunafoz|diariodefoz/.test(t)};
+ const cacheOk=cached&&cached.city===loc.city&&locTerms.some(w=>cached.newsHtml.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").includes(w));
+ let newsHtml=cacheOk?cached.newsHtml:"<p>"+esc(T.locLoading)+"</p>";
  let wxHtml=cached&&cached.city===loc.city?cached.wxHtml:"";
  const render=()=>{if(!alive())return;
   const head="<h3 style='margin:2px 0 6px'>"+esc(T.yourCity)+": "+esc(loc.city)+(loc.country?" · "+esc(loc.country):"")+"</h3>";
@@ -547,9 +552,9 @@ async function loadLocation(){
   const showNews=async news=>{
    if(!alive()||loc.city!==forCity||!news.length)return;
    newsHtml=rawItems(news);render(); /* headlines now, translation after */
-   cacheSet("msLocData_"+lang,{city:forCity,newsHtml,wxHtml}); /* raw cached at once: reopening never restarts from "…" */
+   cacheSet("msLocData2_"+lang,{city:forCity,newsHtml,wxHtml}); /* raw cached at once: reopening never restarts from "…" */
    withDeadline(itemsHtml(news),10000,null).then(tr=>{
-    if(tr&&alive()&&loc.city===forCity){newsHtml=tr;render();cacheSet("msLocData_"+lang,{city:forCity,newsHtml,wxHtml})}});
+    if(tr&&alive()&&loc.city===forCity){newsHtml=tr;render();cacheSet("msLocData2_"+lang,{city:forCity,newsHtml,wxHtml})}});
   };
   (async()=>{
    /* Small Brazilian cities are rarely indexed in the device-language Google News
@@ -566,19 +571,20 @@ async function loadLocation(){
       <=3s. The panel can never sit on "…" past ~7.5s, reopened or not. */
    let n=((await withDeadline(fetchNews(isFoz?FOZ_SITE_Q.slice(0,2):locQueries(loc).slice(0,3),fozFeeds.slice(0,3),72,fl,6000),6500,[]))||[]).slice(0,10);
    if(isFoz&&n.length<4){const more=(await withDeadline(fetchNews(FOZ_SITE_Q.slice(2),fozFeeds.slice(3),72,fl,4000),4500,[]))||[];n=merge([n,more]).slice(0,10)}
+   n=n.filter(locRelevant);
    await showNews(n);
    if(n.length<3){
     /* Guaranteed fallback: state/country general news, clearly labelled. */
     const region=loc.region||(isBR?"Paraná":""),country=loc.country||(isBR?"Brasil":"");
     const fbQ=[...locQueries(loc),region,country,isBR?"Brasil notícias":country+" news"].filter(Boolean);
-    const fbFeeds=isBR?[[BBC.pt[0],"pt"],[DW.pt,"pt"]]:[[BBC[lang][0],lang],[DW[lang],lang]];
-    let fb=merge([n,(await withDeadline(fetchNews([...new Set(fbQ)],fbFeeds,168,fl,3000),3500,[]))||[]]).slice(0,8);
+    const fbFeeds=[]; /* no generic top-story feeds: they painted world headlines under a city */
+    let fb=merge([n,((await withDeadline(fetchNews([...new Set(fbQ)],fbFeeds,168,fl,3000),3500,[]))||[]).filter(locRelevant)]).slice(0,8);
     if(fb.length>n.length&&alive()&&loc.city===forCity){
      const head="<h3 style='margin:8px 0 6px'>"+esc(T.regionNews.replace("{r}",region||country).replace("{c}",country))+"</h3>";
      newsHtml=head+rawItems(fb);render();
-     cacheSet("msLocData_"+lang,{city:forCity,newsHtml,wxHtml});
+     cacheSet("msLocData2_"+lang,{city:forCity,newsHtml,wxHtml});
      withDeadline(itemsHtml(fb),10000,null).then(tr=>{
-      if(tr&&alive()&&loc.city===forCity){newsHtml=head+tr;render();cacheSet("msLocData_"+lang,{city:forCity,newsHtml,wxHtml})}});
+      if(tr&&alive()&&loc.city===forCity){newsHtml=head+tr;render();cacheSet("msLocData2_"+lang,{city:forCity,newsHtml,wxHtml})}});
      n=fb;
     }
    }
@@ -592,7 +598,7 @@ async function loadLocation(){
   wxP.then(d=>{
    if(!alive()||loc.city!==forCity||!d||!d.current)return;
    wxHtml='<div class="tile" style="margin-top:10px">'+esc(loc.city)+"<b>"+Math.round(d.current.temperature_2m)+"°</b>"+esc(wxCond(d.current.weather_code))+" · "+Math.round(d.daily.temperature_2m_min[0])+"° / "+Math.round(d.daily.temperature_2m_max[0])+"°</div>";
-   render();cacheSet("msLocData_"+lang,{city:forCity,newsHtml,wxHtml});
+   render();cacheSet("msLocData2_"+lang,{city:forCity,newsHtml,wxHtml});
   }).catch(()=>{});
  };
  fill(); /* news/weather for the shown city start immediately, in parallel */
